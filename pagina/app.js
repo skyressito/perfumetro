@@ -964,6 +964,28 @@
     requestAnimationFrame(paso);
   }
   window.addEventListener('resize', () => { indicadores.nav = indicadores.lateral = null; moverIndicadores(); });
+  // "Mostrar" (Todos / En descuento / Bajaron): el fondo arranca a deslizarse apenas tocás, sobre el menú que ya
+  // está, y la página cambia cuando termina. Si no, en Safari el redibujo de la lista grande "se comía" la animación.
+  const DESLIZAR_MS = 260;
+  app.addEventListener('click', (e) => {
+    const op = e.target.closest('.lateral .opcion');
+    if (!op || op.classList.contains('activa') || e.metaKey || e.ctrlKey || e.shiftKey || sinMovimiento()) return;
+    const caja = op.parentNode, ind = caja.querySelector(':scope > .opcion__fondo'), viejo = indicadores.lateral;
+    if (!ind || !viejo || caja.offsetParent === null) return;   // menú cerrado (celular): navega normal
+    e.preventDefault();
+    const c = caja.getBoundingClientRect(), a = op.getBoundingClientRect();
+    const nuevo = { x: a.left - c.left - caja.clientLeft, y: a.top - c.top - caja.clientTop, w: a.width, h: a.height };
+    caja.classList.add('deslizando');
+    caja.querySelector('.opcion.activa')?.classList.add('saliendo');
+    op.classList.add('llegando');
+    if (ind._anim) ind._anim.cancel();
+    const mover = (r) => `translate(${r.x}px, ${r.y}px)`;
+    ind.style.transform = mover(nuevo);
+    ind._anim = ind.animate([{ transform: mover(viejo) }, { transform: mover(nuevo) }], { duration: DESLIZAR_MS, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+    indicadores.lateral = nuevo;   // al redibujar ya está en su lugar: no se repite la animación
+    const destino = op.getAttribute('href');
+    ind._anim.finished.catch(() => {}).then(() => { location.hash = destino; });
+  });
   document.fonts && document.fonts.ready.then(() => { indicadores.nav = null; moverIndicadores(); });
 
   // Al cambiar el orden, cada tarjeta se desliza desde donde estaba a su lugar nuevo
