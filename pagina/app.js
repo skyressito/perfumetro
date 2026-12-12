@@ -905,21 +905,63 @@
     caja.classList.add('con-indicador');
     if (!activo) { ind.style.opacity = 0; indicadores[nombre] = null; return; }
     const c = caja.getBoundingClientRect(), a = activo.getBoundingClientRect();
-    const nuevo = { x: a.left - c.left, y: a.top - c.top, w: a.width, h: a.height };
+    const nuevo = { x: a.left - c.left - caja.clientLeft, y: a.top - c.top - caja.clientTop, w: a.width, h: a.height };   // (sin contar el borde de la caja)
     const viejo = indicadores[nombre];
-    const poner = (r) => { ind.style.transform = `translate(${r.x}px, ${r.y}px)`; ind.style.width = r.w + 'px'; ind.style.height = r.h + 'px'; };
-    ind.style.transition = 'none';
-    poner(viejo && !sinMovimiento() ? viejo : nuevo);
-    ind.style.opacity = 1;
-    ind.getBoundingClientRect();   // el navegador "anota" la posición vieja antes de moverlo
-    ind.style.transition = '';
-    poner(nuevo);
+    const forma = (r) => ({ transform: `translate(${r.x}px, ${r.y}px)`, width: r.w + 'px', height: r.h + 'px' });
+    Object.assign(ind.style, forma(nuevo), { opacity: 1 });
+    // La animación dice explícitamente desde dónde y hasta dónde va (Safari ignoraba el punto de partida
+    // en un elemento recién creado y arrancaba siempre desde la primera opción)
+    if (ind._anim) ind._anim.cancel();
+    if (viejo && !sinMovimiento() && (viejo.x !== nuevo.x || viejo.y !== nuevo.y || viejo.w !== nuevo.w))
+      ind._anim = ind.animate([forma(viejo), forma(nuevo)], { duration: 450, easing: 'cubic-bezier(.2, .8, .2, 1)' });
     indicadores[nombre] = nuevo;
   }
   function moverIndicadores() {
     deslizar('nav', $('.nav'), $('.nav a.activo'), 'nav__linea');
     const mostrar = $('.lateral .opcion.activa');
     deslizar('lateral', mostrar && mostrar.parentNode, mostrar, 'opcion__fondo');
+    deslizar('rango', $('.historial .pestanas'), $('.historial .pestana.activa'), 'pestana__fondo');   // 30 días / 90 días / Todo
+  }
+
+  // El gráfico del historial se transforma del anterior al nuevo (al cambiar de tamaño o de 30/90/Todo):
+  // la línea se "estira" de una forma a la otra y los números del costado se funden.
+  function puntosGrafico(svg) {
+    if (!svg) return null;
+    const pts = [...svg.querySelectorAll('polyline')].flatMap((l) => l.getAttribute('points').trim().split(/\s+/).map((q) => q.split(',').map(Number)));
+    svg.querySelectorAll('circle').forEach((c) => pts.push([Number(c.getAttribute('cx')), Number(c.getAttribute('cy'))]));
+    return pts.length ? pts.sort((a, b) => a[0] - b[0]) : null;
+  }
+  function yEn(pts, x) {   // altura de la línea en una x (entre dos puntos, en línea recta)
+    if (x <= pts[0][0]) return pts[0][1];
+    for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const [x0, y0] = pts[i - 1], [x1, y1] = pts[i]; return x1 === x0 ? y1 : y0 + ((y1 - y0) * (x - x0)) / (x1 - x0); }
+    return pts[pts.length - 1][1];
+  }
+  function animarGrafico(viejos) {
+    const svg = $('.historial .grafico svg');
+    const nuevos = puntosGrafico(svg);
+    if (!viejos || !nuevos || sinMovimiento()) return;
+    const [, , W, H] = svg.getAttribute('viewBox').split(' ').map(Number), piso = H - 22;
+    const x0 = Math.min(viejos[0][0], nuevos[0][0]), x1 = Math.max(viejos[viejos.length - 1][0], nuevos[nuevos.length - 1][0]);
+    const N = 90, xs = Array.from({ length: N }, (_, i) => x0 + ((x1 - x0) * i) / (N - 1));
+    const de = xs.map((x) => yEn(viejos, x)), a = xs.map((x) => yEn(nuevos, x));
+    const reales = svg.querySelectorAll('polyline, polygon, circle');
+    reales.forEach((e) => { e.style.opacity = 0; });
+    const ns = 'http://www.w3.org/2000/svg', area = document.createElementNS(ns, 'polygon'), linea = document.createElementNS(ns, 'polyline');
+    area.setAttribute('fill', 'var(--acento-suave)');
+    Object.entries({ fill: 'none', stroke: 'var(--acento)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }).forEach(([k, v]) => linea.setAttribute(k, v));
+    const guia = svg.querySelector('.guia');
+    svg.insertBefore(area, guia); svg.insertBefore(linea, guia);
+    svg.querySelectorAll('text').forEach((t) => t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: 'ease-out' }));
+    const inicio = performance.now(), dura = 600;
+    const paso = (ahora) => {
+      const k = Math.min(1, (ahora - inicio) / dura), e = 1 - Math.pow(1 - k, 3);
+      const pts = xs.map((x, i) => `${x.toFixed(1)},${(de[i] + (a[i] - de[i]) * e).toFixed(1)}`).join(' ');
+      linea.setAttribute('points', pts);
+      area.setAttribute('points', `${x0.toFixed(1)},${piso} ${pts} ${x1.toFixed(1)},${piso}`);
+      if (k < 1 && svg.isConnected) requestAnimationFrame(paso);
+      else { area.remove(); linea.remove(); reales.forEach((el) => { el.style.opacity = ''; }); }
+    };
+    requestAnimationFrame(paso);
   }
   window.addEventListener('resize', () => { indicadores.nav = indicadores.lateral = null; moverIndicadores(); });
   document.fonts && document.fonts.ready.then(() => { indicadores.nav = null; moverIndicadores(); });
@@ -1031,12 +1073,12 @@
     if (d.estrella) { alternarLista(d.estrella); dibujar(); return; }
     if (d.quitar) { alternarLista(d.quitar); dibujar(); return; }
     if (d.ml) {
-      const antes = preciosFicha();
+      const antes = preciosFicha(), g = puntosGrafico($('.historial .grafico svg'));
       history.replaceState(null, '', linkFicha(fichaAnterior, d.ml)); hashDibujado = location.hash; est.todasLasTiendas = false; dibujar();
-      contarPrecios(antes); return;
+      contarPrecios(antes); animarGrafico(g); return;
     }
     if ('todasTiendas' in d) { est.todasLasTiendas = !est.todasLasTiendas; dibujar(); return; }
-    if (d.rango) { est.rango = d.rango === 'todo' ? 'todo' : Number(d.rango); dibujar(); return; }
+    if (d.rango) { const g = puntosGrafico($('.historial .grafico svg')); est.rango = d.rango === 'todo' ? 'todo' : Number(d.rango); dibujar(); animarGrafico(g); return; }
     if ('abrirFiltros' in d) { est.filtrosAbiertos = !est.filtrosAbiertos; dibujar(); return; }
     if ('borrarBusqueda' in d) { est.q = ''; est.limite = POR_PAGINA; dibujar(); return; }
     if ('volver' in d) { volver(); return; }

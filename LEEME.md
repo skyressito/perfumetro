@@ -197,7 +197,10 @@ tienda lo publique con otro nombre.
   - Al tocar un botón se achica un poquito y vuelve con un rebote suave ("button press").
   - Otros movimientos (ideas del reel "Looks fine. Moves cheap"): el subrayado de la barra de arriba y el fondo de
     "Mostrar" se deslizan a la opción nueva; al cambiar el orden, las tarjetas se deslizan a su lugar nuevo; en la
-    ficha, al cambiar de tamaño, los precios cuentan del valor anterior al nuevo; y el ícono luna/sol entra girando.
+    ficha, al cambiar de tamaño, los precios cuentan del valor anterior al nuevo y la línea del historial se transforma
+    de la forma vieja a la nueva (también al tocar 30 días / 90 días / Todo, cuyo fondo se desliza); y el ícono
+    luna/sol entra girando. Los fondos que se deslizan usan una animación con punto de partida explícito (con una
+    "transición" común, Safari arrancaba siempre desde la primera opción).
     Si en la Mac está prendido "Reducir movimiento", no se anima nada.
   - Las tarjetas van con poca información y el precio grande: marca (chica, en mayúsculas), nombre, tamaño y tienda
     (o los tamaños, en "Todos"), el precio y debajo, en verde, las cuotas sin interés y el envío gratis.
