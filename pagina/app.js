@@ -270,14 +270,24 @@
   }
   // Cuánto agrandar y correr la foto dentro de un recuadro de bw × bh
   function encuadre(a, bw, bh) {
-    if (!a) return '';
+    const e = encuadreDatos(a, bw, bh);
+    return e ? `scale(${e[0].toFixed(3)}) translate(${(e[1] * 100).toFixed(2)}%, ${(e[2] * 100).toFixed(2)}%)` : '';
+  }
+  // En las tarjetas (cuadradas) el encuadre no usa "transform: scale": Safari dibuja la foto a su tamaño chico y
+  // después la agranda, y se ve borrosa. Se le da directo el tamaño y la posición final (ver .carta__foto en estilo.css).
+  function encuadreTarjeta(a) {
+    const e = encuadreDatos(a, 1, 1);
+    return e ? `--k:${e[0].toFixed(3)};--tx:${e[1].toFixed(4)};--ty:${e[2].toFixed(4)}` : '';
+  }
+  function encuadreDatos(a, bw, bh) {
+    if (!a) return null;
     const s0 = Math.min(bw / a[4], bh / 1), rw = a[4] * s0, rh = s0, ox = (bw - rw) / 2, oy = (bh - rh) / 2;
     const L = ox + a[0] * rw, T = oy + a[1] * rh, R = ox + a[2] * rw, B = oy + a[3] * rh;
-    if ((R - L) / bw > 0.97 && (B - T) / bh > 0.97) return '';   // foto sin margen (ej. una foto de ambiente): se deja igual
+    if ((R - L) / bw > 0.97 && (B - T) / bh > 0.97) return null;   // foto sin margen (ej. una foto de ambiente): se deja igual
     const k = Math.max(0.8, Math.min(LLENO * bw / (R - L), LLENO * bh / (B - T), 2.6));
-    if (Math.abs(k - 1) < 0.03) return '';
-    const tx = (bw / 2 - (L + R) / 2) / bw * 100, ty = (bh / 2 - (T + B) / 2) / bh * 100;
-    return `scale(${k.toFixed(3)}) translate(${tx.toFixed(2)}%, ${ty.toFixed(2)}%)`;
+    if (Math.abs(k - 1) < 0.03) return null;
+    const tx = (bw / 2 - (L + R) / 2) / bw, ty = (bh / 2 - (T + B) / 2) / bh;   // cuánto correrla (parte del recuadro)
+    return [k, tx, ty];
   }
   // La misma foto en otro tamaño (la chica de la tarjeta y la grande de la ficha) comparte la medida
   const claveFoto = (u) => u.replace(/\/ids\/(\d+)-\d+-\d+\//, '/ids/$1/').replace(/-\d+-\d+\.(webp|jpe?g|png)/, '.$1');
@@ -308,7 +318,8 @@
   }
   function encuadrar(img) {
     const a = ajustes[claveFoto(img.currentSrc || img.src)];
-    if (a !== undefined && img.clientWidth && img.clientHeight) img.style.transform = encuadre(a, img.clientWidth, img.clientHeight);
+    if (a !== undefined && img.closest('.carta__foto')) img.setAttribute('style', encuadreTarjeta(a));
+    else if (a !== undefined && img.clientWidth && img.clientHeight) img.style.transform = encuadre(a, img.clientWidth, img.clientHeight);
     img.classList.remove('sin-medir');
   }
   window.fzFoto = function (img) {
@@ -329,10 +340,10 @@
     const r = (respaldo && respaldo !== url ? `data-respaldo="${esc(respaldo)}"` : '') + g + doble;
     // Si ya la medimos antes, el encuadre va desde el principio (así no "salta" al redibujar)
     const medida = claveFoto(url) in ajustes;
-    const t = medida ? encuadre(ajustes[claveFoto(url)], 1, 1) : '';
+    const t = !medida ? '' : nitida ? encuadreTarjeta(ajustes[claveFoto(url)]) : 'transform:' + encuadre(ajustes[claveFoto(url)], 1, 1);
     if (!medida) medirFoto(url);   // se empieza a medir ya, mientras carga la foto
     // si la foto falla, prueba la foto principal del perfume; si también falla, no muestra nada
-    return `<img src="${esc(url)}"${medida ? '' : ' class="sin-medir"'} ${r} alt="" ${perezosa ? 'loading="lazy"' : ''}${t ? ` style="transform:${t}"` : ''} onload="fzFoto(this)" onerror="if(this.srcset&&!this.dataset.sinDoble){this.dataset.sinDoble=1;this.removeAttribute('srcset')}else if(this.dataset.respaldo){this.removeAttribute('srcset');this.src=this.dataset.respaldo;delete this.dataset.respaldo}else{this.remove()}">`;
+    return `<img src="${esc(url)}"${medida ? '' : ' class="sin-medir"'} ${r} alt="" ${perezosa ? 'loading="lazy"' : ''}${t && t !== 'transform:' ? ` style="${t}"` : ''} onload="fzFoto(this)" onerror="if(this.srcset&&!this.dataset.sinDoble){this.dataset.sinDoble=1;this.removeAttribute('srcset')}else if(this.dataset.respaldo){this.removeAttribute('srcset');this.src=this.dataset.respaldo;delete this.dataset.respaldo}else{this.remove()}">`;
   }
 
   const miniatura = (url) => `<span class="miniatura foto-fondo">${foto(url)}</span>`;
@@ -364,8 +375,36 @@
         ${ordenHTML || ''}
       </div>`;
   }
-  // El buscador muestra resultados recién al tocar "Buscar" (o Enter), como en AlPerfume
-  const buscador = (placeholder, grande) => `<form class="buscador ${grande ? 'buscador--grande' : ''}" role="search" data-buscar>${I.lupa}<input id="buscar" type="search" placeholder="${placeholder}" autocomplete="off" aria-label="Buscar perfume" value="${esc(est.q)}"><button type="submit" class="boton boton--acento buscador__boton">Buscar</button></form>`;
+  // El buscador: mientras escribís aparece una lista de sugerencias (como en AlPerfume);
+  // "Buscar" (o Enter) muestra todos los resultados en el listado.
+  const buscador = (placeholder, grande) => `<form class="buscador ${grande ? 'buscador--grande' : ''}" role="search" data-buscar>${I.lupa}<input id="buscar" type="search" placeholder="${placeholder}" autocomplete="off" aria-label="Buscar perfume" aria-controls="sugerencias" aria-expanded="false" value="${esc(est.q)}"><button type="submit" class="boton boton--acento buscador__boton">Buscar</button><div class="sugerencias" id="sugerencias" role="listbox" hidden></div></form>`;
+  const MAX_SUGERENCIAS = 6;
+  function sugerir(input) {
+    const caja = input.closest('form').querySelector('.sugerencias');
+    const palabras = sinAcentos(input.value).trim().split(/\s+/).filter(Boolean);
+    if (!palabras.length) { cerrarSugerencias(caja); return; }
+    const nombreSin = (p) => sinAcentos(p.perf.nombre);
+    const todos = perfumes.filter((p) => palabras.every((w) => p.buscar.includes(w)));
+    // Primero los que el nombre empieza con lo que escribiste, después los de tu género, después por nombre
+    todos.sort((a, b) => (nombreSin(b).startsWith(palabras[0]) - nombreSin(a).startsWith(palabras[0]))
+      || (pasaGenero(b.perf) - pasaGenero(a.perf)) || a.perf.nombre.localeCompare(b.perf.nombre));
+    const fila = (p, i) => `<a class="sugerencia" role="option" id="sug-${i}" href="${linkFicha(p.perf.clave)}">
+        <span class="miniatura foto-fondo">${foto(p.imagen)}</span>
+        <span class="sugerencia__texto"><small>${esc(p.perf.marca)}</small><b>${esc(nombreCorto(p.perf))}</b></span>
+        <span class="sugerencia__precio"><small>desde</small> ${plata(p.desde)}</span></a>`;
+    caja.innerHTML = todos.length
+      ? todos.slice(0, MAX_SUGERENCIAS).map(fila).join('') + (todos.length > MAX_SUGERENCIAS ? `<button type="submit" class="sugerencias__todos">Ver los ${todos.length} resultados ${I.flecha}</button>` : '')
+      : `<div class="sugerencias__nada">No encontramos perfumes con “${esc(input.value.trim())}”</div>`;
+    caja.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+  }
+  function cerrarSugerencias(caja) {
+    caja = caja || $('#sugerencias');
+    if (!caja) return;
+    caja.hidden = true; caja.innerHTML = '';
+    const input = caja.closest('form').querySelector('input');
+    input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant');
+  }
 
   /* ── Tarjetas (cuadrados con foto grande) ────────────── */
   const SEP = '@@';   // separa perfume y tamaño en data-abrir
@@ -435,20 +474,21 @@
 
   /* ── Formas de ordenar (las mismas que AlPerfume) ── */
   const ORDENES = {
-    bajaPct: ['Mayor baja en %', (a, b) => (a.rep.cambio || 0) - (b.rep.cambio || 0)],
+    bajaPct: ['Mayor descuento',   /* en "Bajaron de precio": la mayor baja */ (a, b) => (a.rep.cambio || 0) - (b.rep.cambio || 0)],
     bajaPesos: ['Mayor baja en $', (a, b) => ((b.rep.anterior || b.rep.actual) - b.rep.actual) - ((a.rep.anterior || a.rep.actual) - a.rep.actual)],
     desc: ['Mayor descuento', (a, b) => (b.rep.desc - a.rep.desc) || (b.p.maxDesc - a.p.maxDesc) || (b.rep.ahorro - a.rep.ahorro)],
     ahorro: ['Mayor ahorro en $', (a, b) => b.rep.ahorro - a.rep.ahorro],
-    precio: ['Precio: menor a mayor', (a, b) => a.rep.actual - b.rep.actual],
-    precioMayor: ['Precio: mayor a menor', (a, b) => b.rep.actual - a.rep.actual],
+    precio: ['Menor precio', (a, b) => a.rep.actual - b.rep.actual],
+    precioMayor: ['Mayor precio', (a, b) => b.rep.actual - a.rep.actual],
     porMl: ['Menor precio por ml', (a, b) => porMlDe(a) - porMlDe(b)],
     az: ['Marca (A–Z)', (a, b) => a.p.perf.marca.localeCompare(b.p.perf.marca) || a.p.perf.nombre.localeCompare(b.p.perf.nombre)],
   };
   const porMlDe = ({ p, rep }, ver) => (rep === p.botellas.reduce((a, b) => (b.actual < a.actual ? b : a)) ? Math.min(...p.botellas.map((b) => b.actual / b.ml)) : rep.actual / rep.ml);
+  // Solo tres formas de ordenar en cada pestaña: mayor descuento, menor precio, mayor precio
   const ORDENES_DE = {
-    todos: ['az', 'precio', 'precioMayor', 'porMl', 'desc'],
-    descuento: ['desc', 'ahorro', 'precio', 'precioMayor', 'porMl', 'az'],
-    bajaron: ['bajaPct', 'bajaPesos', 'desc', 'precio', 'precioMayor', 'porMl', 'az'],
+    todos: ['desc', 'precio', 'precioMayor'],
+    descuento: ['desc', 'precio', 'precioMayor'],
+    bajaron: ['bajaPct', 'precio', 'precioMayor'],
   };
   const ordenDe = (ver) => (ORDENES_DE[ver].includes(est.orden[ver]) ? est.orden[ver] : ORDENES_DE[ver][0]);
 
@@ -921,11 +961,35 @@
     caja.querySelector('[data-precio-campo="max"]').value = plata(Number(b.value));
   });
   app.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset.precioCampo) e.target.blur(); });
+  // Sugerencias mientras escribís
+  app.addEventListener('input', (e) => { if (e.target.id === 'buscar') sugerir(e.target); });
+  app.addEventListener('focusin', (e) => { if (e.target.id === 'buscar' && e.target.value.trim()) sugerir(e.target); });
+  // Flechas para moverse por las sugerencias; Enter abre la marcada
+  app.addEventListener('keydown', (e) => {
+    if (e.target.id !== 'buscar') return;
+    const caja = $('#sugerencias');
+    if (!caja || caja.hidden) return;
+    const filas = [...caja.querySelectorAll('.sugerencia')];
+    if (!filas.length) return;
+    let i = filas.findIndex((f) => f.classList.contains('marcada'));
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      i = e.key === 'ArrowDown' ? (i + 1) % filas.length : (i <= 0 ? filas.length - 1 : i - 1);
+      filas.forEach((f, k) => f.classList.toggle('marcada', k === i));
+      e.target.setAttribute('aria-activedescendant', filas[i].id);
+    } else if (e.key === 'Enter' && i >= 0) {
+      e.preventDefault(); cerrarSugerencias(caja); location.hash = filas[i].getAttribute('href');
+    }
+  });
+  // Tocar una sugerencia lleva a la ficha; tocar afuera cierra la lista
+  app.addEventListener('click', (e) => { if (e.target.closest('.sugerencia')) cerrarSugerencias(); });
+  document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.buscador')) cerrarSugerencias(); });
   // Buscar: recién al tocar "Buscar" o apretar Enter
   app.addEventListener('submit', (e) => {
     if (!e.target.matches('[data-buscar]')) return;
     e.preventDefault();
     est.q = $('#buscar').value; est.limite = POR_PAGINA;
+    cerrarSugerencias();
     $('#buscar').blur();
     dibujar();
     window.scrollTo(0, 0);
@@ -937,7 +1001,8 @@
     if (e.key === '/' && !escribiendo && $('#buscar')) { e.preventDefault(); $('#buscar').focus(); }
     if (e.key === 'Escape') {
       const b = $('#buscar');
-      if (b && document.activeElement === b && b.value) { b.value = ''; if (est.q) { est.q = ''; dibujar(); } }
+      if (b && document.activeElement === b && $('#sugerencias') && !$('#sugerencias').hidden) cerrarSugerencias();
+      else if (b && document.activeElement === b && b.value) { b.value = ''; if (est.q) { est.q = ''; dibujar(); } }
       else if (ruta() === 'perfume' && !escribiendo) volver();
       else if (escribiendo) document.activeElement.blur();
       $('#estado').open = false;

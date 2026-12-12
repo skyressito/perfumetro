@@ -15,7 +15,8 @@ Se abre una ventana negra (la Terminal) que va mostrando cada tienda:
   🔎 Rouge ... ❌ falló: la tienda respondió con error 503
 ```
 
-Cuando termina, se abre Perfumetro en tu navegador. Si una tienda falla, las demás siguen y la página
+Cuando termina, se abre Perfumetro en tu navegador. Si una tienda falla, las demás siguen; al terminar la vuelta,
+espera 5 minutos y prueba de nuevo solo las que fallaron (hasta 3 intentos en total). Si sigue fallando, la página
 muestra los últimos precios que se conocían de esa tienda (en el Inicio, abajo, figura "Falló la última vez").
 
 ¿Solo querés mirar, sin consultar las tiendas? Doble clic en **`Abrir Perfumetro.command`**.
@@ -177,7 +178,7 @@ y el nombre de Perfumetro, más los accesos a perfumes y descuentos. Siempre hay
 tienda lo publique con otro nombre.
 
 - **Inicio** (`#/`):
-  - Una franja arriba con el **buscador** grande, sin textos: los resultados aparecen recién al tocar **Buscar** (o Enter).
+  - Una franja arriba con el **buscador** grande, sin textos: mientras escribís aparece una lista con hasta 6 perfumes (foto, marca, nombre y precio "desde"), como en AlPerfume. Se elige con el mouse o con las flechas + Enter; **Buscar** (o "Ver los N resultados") muestra todos en el listado.
     Busca en todas las marcas, sin usar los filtros del listado.
   - Dos accesos: **Explorar perfumes** y **Ver todos los descuentos**.
   - **Bajaron hoy**: los que más bajaron de precio desde la actualización anterior (los que subieron no se muestran).
@@ -189,8 +190,8 @@ tienda lo publique con otro nombre.
   - **Género**, **Precio** (un slider con dos puntas, o escribiendo en "Desde" y "Hasta"), **Marca** y **Tamaño**.
     El precio que se compara es el que muestra la tarjeta. Los filtros puestos aparecen arriba como pastillas;
     cada una se saca con su ✕, o todas con **Borrar todo**.
-  - **Ordenar por**: mayor baja en % o en $, mayor descuento, mayor ahorro en $, precio de menor a mayor o al revés,
-    menor precio por ml y marca (A–Z). Cada pestaña se acuerda de cómo la ordenaste.
+  - **Ordenar por**: solo tres opciones: **Mayor descuento** (arranca así; en "Bajaron de precio" es la mayor baja),
+    **Menor precio** y **Mayor precio**. Cada pestaña se acuerda de cómo la ordenaste.
   - Las tarjetas van con poca información y el precio grande: marca (chica, en mayúsculas), nombre, tamaño y tienda
     (o los tamaños, en "Todos"), el precio y debajo, en verde, las cuotas sin interés y el envío gratis.
 - **Ficha del perfume** (`#/perfume/...`): es una página propia, con su link para mandarle a un amigo.
@@ -214,7 +215,7 @@ tienda lo publique con otro nombre.
   (Sauvage EDT / Sauvage EDP). Elixir y Extrait siempre aparecen. Los nombres salen de `referencia.txt`
   cuando el perfume está ahí; si una tienda lo escribe con un error de tipeo, Perfumetro lo corrige solo.
 - **Atajos**: `/` para buscar, `Esc` para borrar la búsqueda o volver desde una ficha.
-- **Tema**: la página arranca siempre en oscuro (Ink Navy). Al cambiar de tema, los colores se funden suavemente. El botón de arriba a la derecha alterna entre claro y oscuro, y se acuerda de lo que elegiste.
+- **Tema**: la página arranca siempre en oscuro (negro, #0B0B0C; antes era azul Ink Navy). Al cambiar de tema, los colores se funden suavemente. El botón de arriba a la derecha alterna entre claro y oscuro, y se acuerda de lo que elegiste.
 
 Mi lista y los filtros que elegiste se guardan en tu navegador. Si cambiás de navegador
 o borrás los datos de navegación, se pierden.
@@ -231,7 +232,7 @@ Desde el 6/12/2026 la página está en internet y se actualiza sola, sin tu Mac:
   se sube un cambio de la página desde la Mac. Si GitHub Pages falla un momento, reintenta solo al minuto.
 - Para actualizar en otro momento: en GitHub, pestaña **Actions** → **Actualizar precios** → **Run workflow**.
   O doble clic en **Actualizar precios.command** en la Mac: trae lo último de GitHub, actualiza y lo sube.
-- Si una tienda falla, la página muestra sus últimos precios conocidos; en **Actions** se ve el detalle de cada día.
+- Si una tienda falla, se reintenta 2 veces más (cada 5 minutos). Si sigue fallando, la página muestra sus últimos precios conocidos; en **Actions** se ve el detalle de cada día.
 - Cuesta $0: GitHub regala 2000 minutos por mes y cada actualización usa unos 20.
 
 **Por qué no Netlify:** al principio estaba en Netlify (perfumetro.netlify.app), pero su plan gratis da 300 créditos y
@@ -258,7 +259,7 @@ Colores: paleta "Ink Navy + Pearl": azul tinta Ink Navy (#141B2D) y blanco perla
   así no se ve "chica y después grande". El descuento va en un cartel verde sobre la foto.
 - Al quitar algo de Mi lista aparece "Deshacer" durante 5 segundos.
 - En pantallas táctiles los botones chicos tienen zona de toque de 44 px; se respeta la isla y la barra del iPhone.
-- Mientras carga una foto se ve una gotita gris; la ficha arranca con la foto chica y la cambia por la grande cuando llega.
+- Mientras carga una foto se ve un brillo suave que pasa de lado a lado (antes era una gotita gris). En las tarjetas, el encuadre de la foto se hace con su tamaño y posición, no con "transform: scale" (en Safari eso la dejaba borrosa); la ficha arranca con la foto chica y la cambia por la grande cuando llega.
 
 ## Historial de versiones
 

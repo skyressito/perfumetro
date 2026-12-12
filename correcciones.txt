@@ -49,6 +49,8 @@ Armani | Classic He EDT => Classic He
 Armani | Code Le Parfum => Code Parfum
 Armani | Ea Stronger With You He EDT => Stronger With You EDT
 Armani | Stronger With You He EDT => Stronger With You EDT
+# Lymage no pone la concentración y quedaba como "Elixir": es el mismo Stronger With You Intensely EDP
+Armani | Stronger With You Intensely Elixir => Stronger With You Intensely EDP
 Armani | Will => I Will
 # Azzaro
 Azzaro | Forever Wanted Absolu Parfum => Forever Wanted Absolu

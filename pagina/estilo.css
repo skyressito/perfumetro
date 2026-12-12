@@ -34,22 +34,22 @@
   --mono: var(--sans); /* los precios usan la misma letra, con números del mismo ancho */
 }
 
-/* Oscuro (la página arranca así): fondo Ink Navy, letras Pearl White */
+/* Oscuro (la página arranca así): fondo negro, letras Pearl White */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --fondo: #141b2d;           /* Ink Navy */
-    --capa: #1b2338;
-    --capa-2: #232c44;
+    --fondo: #0b0b0c;           /* negro */
+    --capa: #151517;
+    --capa-2: #1f1f22;
     --texto: #f4f1ea;           /* Pearl White */
-    --texto-2: #aeb2bd;
-    --texto-3: #737a8c;
-    --linea: #262f47;
-    --linea-2: #36405c;
+    --texto-2: #b4b4b9;
+    --texto-3: #7c7c83;
+    --linea: #26262a;
+    --linea-2: #3b3b40;
     --acento: #f4f1ea;          /* botones y lo seleccionado: Pearl White */
-    --acento-tinta: #9db4ff;    /* enlaces: un azul claro de la misma familia */
+    --acento-tinta: #ddd8cc;    /* enlaces: perla clara */
     --acento-suave: rgba(244, 241, 234, .08);
-    --sobre-acento: #141b2d;
+    --sobre-acento: #0b0b0c;
     --baja: #4cc38a;
     --baja-suave: rgba(76, 195, 138, .1);
     --sube: #f2777a;
@@ -62,18 +62,18 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --fondo: #141b2d;           /* Ink Navy */
-  --capa: #1b2338;
-  --capa-2: #232c44;
+  --fondo: #0b0b0c;           /* negro */
+  --capa: #151517;
+  --capa-2: #1f1f22;
   --texto: #f4f1ea;           /* Pearl White */
-  --texto-2: #aeb2bd;
-  --texto-3: #737a8c;
-  --linea: #262f47;
-  --linea-2: #36405c;
+  --texto-2: #b4b4b9;
+  --texto-3: #7c7c83;
+  --linea: #26262a;
+  --linea-2: #3b3b40;
   --acento: #f4f1ea;          /* botones y lo seleccionado: Pearl White */
-  --acento-tinta: #9db4ff;    /* enlaces: un azul claro de la misma familia */
+  --acento-tinta: #ddd8cc;    /* enlaces: perla clara */
   --acento-suave: rgba(244, 241, 234, .08);
-  --sobre-acento: #141b2d;
+  --sobre-acento: #0b0b0c;
   --baja: #4cc38a;
   --baja-suave: rgba(76, 195, 138, .1);
   --sube: #f2777a;
@@ -689,8 +689,8 @@ img.sin-medir { opacity: 0; }
 
 /* C · Profundidad: tarjetas un poco más claras que el fondo, que "flotan" con una sombra suave (al pasar el mouse solo se agranda la foto) */
 :root { --sombra-carta: 0 1px 2px rgba(20, 27, 45, .06), 0 8px 20px rgba(20, 27, 45, .07); --sombra-alta: 0 2px 4px rgba(20, 27, 45, .08), 0 16px 32px rgba(20, 27, 45, .12); --brillo-borde: inset 0 1px 0 rgba(255, 255, 255, .7); }
-:root[data-theme="dark"] { --capa: #1d2641; --sombra-carta: 0 1px 2px rgba(0, 0, 0, .35), 0 10px 24px rgba(0, 0, 0, .35); --sombra-alta: 0 2px 6px rgba(0, 0, 0, .4), 0 18px 36px rgba(0, 0, 0, .45); --brillo-borde: inset 0 1px 0 rgba(255, 255, 255, .06); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --capa: #1d2641; --sombra-carta: 0 1px 2px rgba(0, 0, 0, .35), 0 10px 24px rgba(0, 0, 0, .35); --sombra-alta: 0 2px 6px rgba(0, 0, 0, .4), 0 18px 36px rgba(0, 0, 0, .45); --brillo-borde: inset 0 1px 0 rgba(255, 255, 255, .06); } }
+:root[data-theme="dark"] { --capa: #161618; --sombra-carta: 0 1px 2px rgba(0, 0, 0, .35), 0 10px 24px rgba(0, 0, 0, .35); --sombra-alta: 0 2px 6px rgba(0, 0, 0, .4), 0 18px 36px rgba(0, 0, 0, .45); --brillo-borde: inset 0 1px 0 rgba(255, 255, 255, .06); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --capa: #161618; --sombra-carta: 0 1px 2px rgba(0, 0, 0, .35), 0 10px 24px rgba(0, 0, 0, .35); --sombra-alta: 0 2px 6px rgba(0, 0, 0, .4), 0 18px 36px rgba(0, 0, 0, .45); --brillo-borde: inset 0 1px 0 rgba(255, 255, 255, .06); } }
 .carta, .pubs--tarjetas .pub, .historial, .tienda, .acceso, .tarjeta {
   box-shadow: var(--sombra-carta), var(--brillo-borde);
 }
@@ -702,8 +702,8 @@ img.sin-medir { opacity: 0; }
 /* ── Inicio: brillo suave detrás del buscador y degradé que se funde con la página ──
    Una sola luz, sin colores fuertes ni movimiento. Solo en la franja del buscador. */
 :root { --brillo-hero: rgba(255, 255, 255, .95); --brillo-hero-2: rgba(255, 255, 255, 0); }
-:root[data-theme="dark"] { --brillo-hero: rgba(118, 146, 222, .36); --brillo-hero-2: rgba(118, 146, 222, 0); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --brillo-hero: rgba(118, 146, 222, .36); --brillo-hero-2: rgba(118, 146, 222, 0); } }
+:root[data-theme="dark"] { --brillo-hero: rgba(255, 255, 255, .09); --brillo-hero-2: rgba(255, 255, 255, 0); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --brillo-hero: rgba(255, 255, 255, .09); --brillo-hero-2: rgba(255, 255, 255, 0); } }
 .hero { position: relative; isolation: isolate; background: none; box-shadow: none; clip-path: none; padding-bottom: 80px; }
 .hero::before {
   content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: calc(50% - 50vw); right: calc(50% - 50vw);
@@ -770,15 +770,15 @@ img.sin-medir { opacity: 0; }
   --vidrio-filtro: blur(18px) saturate(180%);
 }
 :root[data-theme="dark"] {
-  --vidrio: rgba(36, 46, 74, .45);
-  --vidrio-fuerte: rgba(36, 46, 74, .62);
+  --vidrio: rgba(28, 28, 31, .45);
+  --vidrio-fuerte: rgba(28, 28, 31, .62);
   --vidrio-borde: rgba(255, 255, 255, .14);
   --vidrio-brillo: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 -1px 0 rgba(255, 255, 255, .05), inset 0 0 0 1px rgba(255, 255, 255, .08);
   --vidrio-sombra: 0 10px 36px rgba(0, 0, 0, .4), 0 1px 3px rgba(0, 0, 0, .3);
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --vidrio: rgba(36, 46, 74, .45);
-  --vidrio-fuerte: rgba(36, 46, 74, .62);
+  --vidrio: rgba(28, 28, 31, .45);
+  --vidrio-fuerte: rgba(28, 28, 31, .62);
   --vidrio-borde: rgba(255, 255, 255, .14);
   --vidrio-brillo: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 -1px 0 rgba(255, 255, 255, .05), inset 0 0 0 1px rgba(255, 255, 255, .08);
   --vidrio-sombra: 0 10px 36px rgba(0, 0, 0, .4), 0 1px 3px rgba(0, 0, 0, .3);
@@ -832,8 +832,8 @@ img.sin-medir { opacity: 0; }
 /* ── Textos de la barra bien contrastados: blancos en oscuro (en claro, Ink Navy pleno) ──
    Antes iban en gris y se mezclaban con el vidrio cuando pasaban las fotos por detrás. */
 .barra-sup { --texto-barra: var(--texto); }
-:root[data-theme="dark"] .barra-sup { --texto-barra: #fff; background: rgba(20, 27, 45, .62); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .barra-sup { --texto-barra: #fff; background: rgba(20, 27, 45, .62); } }
+:root[data-theme="dark"] .barra-sup { --texto-barra: #fff; background: rgba(11, 11, 12, .62); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .barra-sup { --texto-barra: #fff; background: rgba(11, 11, 12, .62); } }
 .marca-app, .marca-app svg, .nav a, .nav a:hover, .nav a.activo, .estado > summary, .icono, .icono:hover { color: var(--texto-barra); }
 :root[data-theme="dark"] .barra-sup :is(.marca-app, .nav a, .estado > summary) { text-shadow: 0 1px 3px rgba(0, 0, 0, .45); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .barra-sup :is(.marca-app, .nav a, .estado > summary) { text-shadow: 0 1px 3px rgba(0, 0, 0, .45); } }
@@ -853,3 +853,82 @@ img.sin-medir { opacity: 0; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --punto-fondo: rgba(244, 241, 234, .22); } }
 /* El inicio deja ver los puntitos (solo queda el resplandor, sin la franja lisa) */
 .hero::before { background: radial-gradient(ellipse min(720px, 90vw) 300px at 50% 42%, var(--brillo-hero), var(--brillo-hero-2) 72%); }
+
+/* ── "Ver todos los que bajaron", "Ver todas las ofertas"…: botones tipo pastilla, no links subrayados ── */
+.ver-todos, .seccion-cabeza .ver-todos {
+  height: 34px; padding: 0 14px; gap: 8px; border-radius: 999px;
+  border: 1px solid var(--linea-2); background: var(--capa); color: var(--texto);
+  font-size: 13px; font-weight: 500; text-decoration: none;
+  transition: background-color .2s var(--curva), border-color .2s var(--curva);
+}
+.ver-todos:hover { text-decoration: none; background: var(--capa-2); border-color: var(--texto-3); }
+.ver-todos svg { transition: transform .2s var(--curva); }
+.ver-todos:hover svg { transform: translateX(2px); }
+.filtros .ver-todos, .bloque > .ver-todos { margin-top: 12px; }
+
+/* ── Menú lateral (Perfumes, Descuentos): nada cortado a los costados ──
+   Las opciones ("Todos", "En descuento"…) se salen 10 px a cada lado para el fondo gris, y el slider de precio
+   llega al borde: el menú se recortaba ahí (sobre todo en Safari, con la barra de desplazamiento siempre visible).
+   Ahora el menú tiene aire a los costados y reserva el lugar de la barra de desplazamiento. */
+@media (min-width: 901px) {
+  .lateral { padding: 0 12px; margin-left: -12px; scrollbar-gutter: stable; }
+}
+.rango-precio { padding-left: 10px; padding-right: 10px; }
+
+/* ── Mientras carga una foto: un brillo suave que pasa de lado a lado (en vez de la gotita) ── */
+.foto-fondo:not(.foto-ok) {
+  background-image: linear-gradient(100deg, transparent 35%, rgba(255, 255, 255, .55) 50%, transparent 65%);
+  background-size: 250% 100%; background-repeat: no-repeat; background-position: 120% 0;
+  animation: brillo-carga 1.5s ease-in-out infinite;
+}
+@keyframes brillo-carga { from { background-position: 120% 0; } to { background-position: -20% 0; } }
+@media (prefers-reduced-motion: reduce) { .foto-fondo:not(.foto-ok) { animation: none; background-image: none; } }
+
+/* ── Sugerencias del buscador (aparecen mientras escribís) ── */
+.buscador { position: relative; }
+.hero { z-index: 3; }   /* la lista de sugerencias queda por encima de lo que sigue abajo */
+.sugerencias {
+  position: absolute; z-index: 30; top: calc(100% + 8px); left: 0; right: 0;
+  max-height: min(460px, 70vh); overflow-y: auto; padding: 6px;
+  background: var(--capa); border: 1px solid var(--linea-2); border-radius: 16px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .28), 0 2px 6px rgba(0, 0, 0, .12);
+  text-align: left;
+}
+.sugerencias[hidden] { display: none; }
+.sugerencia {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  padding: 8px 10px; border-radius: 10px; color: var(--texto); text-decoration: none;
+}
+.sugerencia:hover, .sugerencia.marcada { background: var(--capa-2); }
+.sugerencia .miniatura { width: 44px; height: 44px; border-radius: 8px; overflow: hidden; display: grid; place-items: center; padding: 4px; }
+.sugerencia .miniatura img { width: 100%; height: 100%; object-fit: contain; }
+.sugerencia__texto { display: flex; flex-direction: column; min-width: 0; }
+.sugerencia__texto small { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-3); }
+.sugerencia__texto b { font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sugerencia__precio { font-size: 14px; font-weight: 600; white-space: nowrap; }
+.sugerencia__precio small { font-size: 11px; font-weight: 400; color: var(--texto-3); }
+.sugerencias__todos {
+  width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 4px; padding: 12px;
+  border: 0; border-top: 1px solid var(--linea); border-radius: 0 0 10px 10px; background: none;
+  font: inherit; font-size: 14px; font-weight: 500; color: var(--texto); cursor: pointer;
+}
+.sugerencias__todos:hover { background: var(--capa-2); }
+.sugerencias__nada { padding: 16px; font-size: 14px; color: var(--texto-2); text-align: center; }
+/* El botón "Buscar" del buscador no tiene que quedar adentro de la lista */
+.buscador .sugerencias .buscador__boton { display: none; }
+@media (max-width: 560px) { .sugerencia { grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; } .sugerencia__precio small { display: none; } }
+
+/* ── Fotos de las tarjetas nítidas en Safari ──
+   El encuadre (agrandar y centrar el frasco) se hace con el tamaño y la posición de la foto, no con
+   "transform: scale" (Safari dibujaba la foto chica y después la agrandaba: se veía borrosa).
+   --k = cuánto se agranda, --tx/--ty = cuánto se corre (parte del recuadro). Queda en el mismo lugar que antes. */
+.carta__foto { --pad: 20px; padding: var(--pad); }
+@media (max-width: 560px) { .carta__foto { --pad: 12px; } }
+.carta__foto img[style*="--k"] {
+  position: absolute; max-width: none; max-height: none;
+  --lado: calc(100% - 2 * var(--pad));
+  width: calc(var(--lado) * var(--k)); height: calc(var(--lado) * var(--k));
+  left: calc(var(--pad) + var(--lado) * ((1 - var(--k)) / 2 + var(--k) * var(--tx)));
+  top: calc(var(--pad) + var(--lado) * ((1 - var(--k)) / 2 + var(--k) * var(--ty)));
+}
+.sugerencias svg { position: static; inset: auto; transform: none; width: 14px; height: 14px; color: currentColor; pointer-events: none; }

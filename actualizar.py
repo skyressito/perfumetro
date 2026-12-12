@@ -29,6 +29,11 @@ LECTORES = {
 }
 
 
+# Si una tienda falla, se reintenta: 3 intentos en total, con 5 minutos entre uno y otro
+INTENTOS = 3
+ESPERA_REINTENTO = 5 * 60  # segundos
+
+
 def consultar_tiendas(db, tiendas, marcas):
     fallaron = []
     for t in tiendas:
@@ -76,6 +81,15 @@ def main():
     if "--solo-pagina" not in args and "--revisar" not in args:
         print(f"Consultando {len(a_consultar)} tienda(s)...\n")
         fallaron = consultar_tiendas(db, a_consultar, marcas)
+        # Si alguna tienda falló, se espera y se vuelve a probar SOLO esa (hasta 3 intentos en total).
+        # Se espera después de pasar por todas, así la espera es una sola aunque fallen varias.
+        for intento in range(2, INTENTOS + 1):
+            if not fallaron:
+                break
+            print(f"\n⏳ Fallaron: {', '.join(fallaron)}. Espero {ESPERA_REINTENTO // 60} minutos y pruebo de nuevo "
+                  f"(intento {intento} de {INTENTOS})...\n")
+            time.sleep(ESPERA_REINTENTO)
+            fallaron = consultar_tiendas(db, [t for t in a_consultar if t.nombre in fallaron], marcas)
 
     datos = historial.exportar(db, marcas, corr, [t.nombre for t in tiendas])
     total_pubs = sum(len(p["pubs"]) for p in datos["perfumes"])
