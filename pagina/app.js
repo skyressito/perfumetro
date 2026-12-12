@@ -37,6 +37,7 @@
     estrella: (on) => `<svg width="16" height="16" viewBox="0 0 24 24" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>`,
     externo: '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M7 17 17 7M8 7h9v9"/></svg>',
     x: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+    tilde: '<svg class="tilde" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m5 12 5 5 9-10"/></svg>',
     flecha: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
     lupa: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
     abajo: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
@@ -484,9 +485,11 @@
     az: ['Marca (A–Z)', (a, b) => a.p.perf.marca.localeCompare(b.p.perf.marca) || a.p.perf.nombre.localeCompare(b.p.perf.nombre)],
   };
   const porMlDe = ({ p, rep }, ver) => (rep === p.botellas.reduce((a, b) => (b.actual < a.actual ? b : a)) ? Math.min(...p.botellas.map((b) => b.actual / b.ml)) : rep.actual / rep.ml);
-  // Solo tres formas de ordenar en cada pestaña: mayor descuento, menor precio, mayor precio
+  // Formas de ordenar de cada pestaña (la primera es como arranca).
+  // En "Todos los perfumes" arranca por marca y nombre (A–Z) y en el menú solo están menor y mayor precio
+  // (para el descuento está la pestaña Descuentos).
   const ORDENES_DE = {
-    todos: ['desc', 'precio', 'precioMayor'],
+    todos: ['az', 'precio', 'precioMayor'],
     descuento: ['desc', 'precio', 'precioMayor'],
     bajaron: ['bajaPct', 'precio', 'precioMayor'],
   };
@@ -596,8 +599,11 @@
     const base = perfumes.filter((p) => pasaFiltros(p.perf, p.buscar));
     const cuentas = Object.fromEntries(Object.keys(VISTAS).map((v) => [v, itemsDe(v, base, est.tamanos).filter(enRangoDePrecio).length]));
     const items = itemsDe(ver, base, est.tamanos).filter(enRangoDePrecio).sort(ORDENES[ordenDe(ver)][1]);
-    const orden = `<label class="ordenar"><span>Ordenar por</span><select class="selector" data-ordenar="${ver}">
-      ${ORDENES_DE[ver].map((k) => `<option value="${k}" ${ordenDe(ver) === k ? 'selected' : ''}>${ORDENES[k][0]}</option>`).join('')}</select></label>`;
+    // Menú de ordenar propio (con el look de la página, no el menú gris del sistema)
+    const actual = ordenDe(ver), enMenu = ORDENES_DE[ver].filter((k) => !(ver === 'todos' && k === 'az'));
+    const orden = `<div class="ordenar"><span id="ordenar-titulo">Ordenar por</span><div class="menu-orden">
+      <button type="button" class="selector menu-orden__boton" data-menu-orden aria-haspopup="listbox" aria-expanded="false" aria-labelledby="ordenar-titulo">${actual === 'az' ? 'A–Z' : ORDENES[actual][0]}</button>
+      <div class="menu-orden__lista" role="listbox" hidden>${enMenu.map((k) => `<button type="button" role="option" class="menu-orden__opcion ${actual === k ? 'activa' : ''}" aria-selected="${actual === k}" data-ordenar="${ver}" data-valor="${k}">${ORDENES[k][0]}${I.tilde}</button>`).join('')}</div></div></div>`;
     // Los filtros que están puestos, como pastillas que se sacan con la ✕
     const activos = [
       ...(est.q.trim() ? [`<button class="pastilla" data-borrar-busqueda>“${esc(est.q.trim())}” ${I.x}</button>`] : []),
@@ -902,6 +908,22 @@
   });
 
   /* ── Clics, teclas y campos ──────────────────────────── */
+  function abrirMenuOrden(caja, abrir) {
+    caja = caja || $('.menu-orden');
+    if (!caja) return;
+    const boton = caja.querySelector('[data-menu-orden]'), lista = caja.querySelector('.menu-orden__lista');
+    boton.setAttribute('aria-expanded', abrir); lista.hidden = !abrir;
+    if (abrir) (lista.querySelector('.activa') || lista.firstElementChild).focus({ preventScroll: true });
+  }
+  document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.menu-orden')) abrirMenuOrden(null, false); });
+  // Flechas para moverse dentro del menú de ordenar
+  app.addEventListener('keydown', (e) => {
+    const op = e.target.closest('.menu-orden__opcion');
+    if (!op || !/ArrowDown|ArrowUp/.test(e.key)) return;
+    e.preventDefault();
+    const todas = [...op.parentNode.children], i = todas.indexOf(op);
+    todas[(i + (e.key === 'ArrowDown' ? 1 : todas.length - 1)) % todas.length].focus();
+  });
   // Prende o apaga un valor de un filtro (marcas, géneros, tamaños)
   function alternarFiltro(grupo, valor) {
     const v = grupo === 'tamanos' ? Number(valor) : valor;
@@ -913,6 +935,12 @@
     if (!t || /^(INPUT|A|SELECT|LABEL)$/.test(t.tagName)) return;
     const d = t.dataset;
     if (t.classList.contains('buscador__boton')) return;   // lo maneja el "submit" del buscador
+    if ('menuOrden' in d) { abrirMenuOrden(t.parentNode, t.getAttribute('aria-expanded') !== 'true'); return; }
+    if (d.ordenar) {
+      // En "Todos", tocar otra vez la opción elegida la saca y vuelve al orden A–Z
+      est.orden[d.ordenar] = d.ordenar === 'todos' && ordenDe('todos') === d.valor ? 'az' : d.valor;
+      est.limite = POR_PAGINA; guardarFiltros(); dibujar(); return;
+    }
     if (d.estrella) { alternarLista(d.estrella); dibujar(); return; }
     if (d.quitar) { alternarLista(d.quitar); dibujar(); return; }
     if (d.ml) { history.replaceState(null, '', linkFicha(fichaAnterior, d.ml)); hashDibujado = location.hash; est.todasLasTiendas = false; dibujar(); return; }
@@ -933,7 +961,6 @@
   app.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.dataset.abrir) abrirFicha(e.target.dataset.abrir); });
   app.addEventListener('change', (e) => {
     const d = e.target.dataset;
-    if (d.ordenar) { est.orden[d.ordenar] = e.target.value; est.limite = POR_PAGINA; guardarFiltros(); dibujar(); }
     if (d.grupo && e.target.type === 'checkbox') alternarFiltro(d.grupo, d.valor);
     // Precio: se aplica al soltar el slider o al terminar de escribir en "Desde" / "Hasta"
     if (d.precio || d.precioCampo) {
@@ -1001,7 +1028,8 @@
     if (e.key === '/' && !escribiendo && $('#buscar')) { e.preventDefault(); $('#buscar').focus(); }
     if (e.key === 'Escape') {
       const b = $('#buscar');
-      if (b && document.activeElement === b && $('#sugerencias') && !$('#sugerencias').hidden) cerrarSugerencias();
+      if ($('.menu-orden__lista') && !$('.menu-orden__lista').hidden) { abrirMenuOrden(null, false); $('[data-menu-orden]').focus(); }
+      else if (b && document.activeElement === b && $('#sugerencias') && !$('#sugerencias').hidden) cerrarSugerencias();
       else if (b && document.activeElement === b && b.value) { b.value = ''; if (est.q) { est.q = ''; dibujar(); } }
       else if (ruta() === 'perfume' && !escribiendo) volver();
       else if (escribiendo) document.activeElement.blur();

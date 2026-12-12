@@ -932,3 +932,36 @@ img.sin-medir { opacity: 0; }
   top: calc(var(--pad) + var(--lado) * ((1 - var(--k)) / 2 + var(--k) * var(--ty)));
 }
 .sugerencias svg { position: static; inset: auto; transform: none; width: 14px; height: 14px; color: currentColor; pointer-events: none; }
+
+/* ── Menú "Ordenar por" propio (en vez del menú gris del sistema) ── */
+.menu-orden { position: relative; }
+.menu-orden__boton { color: var(--texto); font: inherit; font-size: 13px; text-align: left; min-width: 150px; }
+.menu-orden__boton[aria-expanded="true"] { border-color: var(--texto-3); }
+.menu-orden__lista {
+  position: absolute; z-index: 25; top: calc(100% + 6px); right: 0; min-width: 100%; padding: 6px;
+  display: flex; flex-direction: column; gap: 2px;
+  background: var(--capa); border: 1px solid var(--linea-2); border-radius: 12px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, .25), 0 2px 6px rgba(0, 0, 0, .1);
+  transform-origin: top right; animation: menu-aparece .16s var(--curva);
+}
+.menu-orden__lista[hidden] { display: none; }
+@keyframes menu-aparece { from { opacity: 0; transform: translateY(-4px) scale(.97); } }
+.menu-orden__opcion {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; white-space: nowrap;
+  padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: var(--texto-2);
+  font: inherit; font-size: 13px; text-align: left; cursor: pointer;
+}
+.menu-orden__opcion:hover, .menu-orden__opcion:focus-visible { background: var(--capa-2); color: var(--texto); outline: none; }
+.menu-orden__opcion.activa { color: var(--texto); font-weight: 500; }
+.menu-orden__opcion .tilde { opacity: 0; }
+.menu-orden__opcion.activa .tilde { opacity: 1; }
+
+/* ── "Button press" (del reel): al tocar un botón se achica un poco y vuelve con un rebote suave ── */
+:is(.boton, .chip, .pastilla, .ver-todos, .acceso, .icono, .carta__estrella, .opcion, .selector, .sugerencias__todos, .ver-otras, .ir-tienda) {
+  transition: background-color .2s var(--curva), border-color .2s var(--curva), color .2s var(--curva), box-shadow .2s var(--curva),
+    opacity .2s var(--curva), transform .32s cubic-bezier(.34, 1.56, .64, 1);   /* al soltar: vuelve con un rebotito */
+}
+:is(.boton, .chip, .pastilla, .ver-todos, .acceso, .icono, .carta__estrella, .opcion, .selector, .sugerencias__todos, .ver-otras, .ir-tienda):active {
+  transform: scale(.96); transition-duration: .08s; transition-timing-function: var(--curva);
+}
+@media (prefers-reduced-motion: reduce) { :is(.boton, .chip, .pastilla, .ver-todos, .acceso, .icono, .carta__estrella, .opcion, .selector):active { transform: none; } }
