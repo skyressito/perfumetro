@@ -965,3 +965,38 @@ img.sin-medir { opacity: 0; }
   transform: scale(.96); transition-duration: .08s; transition-timing-function: var(--curva);
 }
 @media (prefers-reduced-motion: reduce) { :is(.boton, .chip, .pastilla, .ver-todos, .acceso, .icono, .carta__estrella, .opcion, .selector):active { transform: none; } }
+
+/* ── Movimientos del reel ─────────────────────────────── */
+/* Subrayado de la barra de arriba: uno solo que se desliza a la sección nueva */
+.nav.con-indicador { position: absolute; }
+@media (max-width: 720px) { .nav.con-indicador { position: relative; } }
+.nav__linea {
+  position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0;
+  transition: transform .45s cubic-bezier(.2, .8, .2, 1), width .45s cubic-bezier(.2, .8, .2, 1), opacity .2s;
+}
+.nav__linea::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 2px; height: 1px; background: var(--texto-barra, currentColor); }
+@media (max-width: 560px) { .nav__linea::after { left: 8px; right: 8px; } }
+.nav.con-indicador a.activo::before { transform: scaleX(0); }   /* el de la activa lo dibuja la línea que se desliza */
+.nav.con-indicador a.activo:hover::before { transform: scaleX(0); }
+
+/* Fondo de "Mostrar" en el menú lateral: se desliza de una opción a la otra */
+.con-indicador:has(> .opcion) { position: relative; }
+.opcion__fondo {
+  position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; opacity: 0;
+  border-radius: 8px; background: var(--acento-suave);
+  transition: transform .45s cubic-bezier(.2, .8, .2, 1), height .45s cubic-bezier(.2, .8, .2, 1), opacity .2s;
+}
+.con-indicador > .opcion { position: relative; z-index: 1; }
+.con-indicador > .opcion.activa { background: none; }
+
+/* Luna ↔ sol: el ícono nuevo entra girando */
+.icono-gira { animation: icono-gira .45s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes icono-gira { from { transform: rotate(-120deg) scale(.4); opacity: 0; } }
+
+/* Precios que cuentan: los números tienen todos el mismo ancho, así el texto no "baila" */
+.pub__precio b, .carta__precio b { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nav__linea, .opcion__fondo { transition: none; }
+  .icono-gira { animation: none; }
+}

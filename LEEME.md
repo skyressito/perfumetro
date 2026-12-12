@@ -191,10 +191,14 @@ tienda lo publique con otro nombre.
     El precio que se compara es el que muestra la tarjeta. Los filtros puestos aparecen arriba como pastillas;
     cada una se saca con su ✕, o todas con **Borrar todo**.
   - **Ordenar por** (un menú propio, con el look de la página): en **Todos los perfumes** arranca por marca y nombre
-    (A–Z) y el menú tiene solo **Menor precio** y **Mayor precio** (tocar otra vez la elegida vuelve al A–Z). En
+    (**A–Z**) y el menú tiene A–Z, **Menor precio** y **Mayor precio**. En
     Descuentos y Bajaron: **Mayor descuento** (arranca así; en "Bajaron" es la mayor baja), Menor y Mayor precio.
     Cada pestaña se acuerda de cómo la ordenaste.
   - Al tocar un botón se achica un poquito y vuelve con un rebote suave ("button press").
+  - Otros movimientos (ideas del reel "Looks fine. Moves cheap"): el subrayado de la barra de arriba y el fondo de
+    "Mostrar" se deslizan a la opción nueva; al cambiar el orden, las tarjetas se deslizan a su lugar nuevo; en la
+    ficha, al cambiar de tamaño, los precios cuentan del valor anterior al nuevo; y el ícono luna/sol entra girando.
+    Si en la Mac está prendido "Reducir movimiento", no se anima nada.
   - Las tarjetas van con poca información y el precio grande: marca (chica, en mayúsculas), nombre, tamaño y tienda
     (o los tamaños, en "Todos"), el precio y debajo, en verde, las cuotas sin interés y el envío gratis.
 - **Ficha del perfume** (`#/perfume/...`): es una página propia, con su link para mandarle a un amigo.

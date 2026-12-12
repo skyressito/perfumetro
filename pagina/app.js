@@ -212,6 +212,8 @@
   function dibujarTema() {
     const t = temaActual();
     $('#boton-tema').innerHTML = t === 'light' ? I.sol : I.luna;
+    if (dibujarTema.yaDibujado) $('#boton-tema').firstElementChild.classList.add('icono-gira');   // luna ↔ sol girando
+    dibujarTema.yaDibujado = true;
     $('#boton-tema').title = t === 'light' ? 'Modo claro (tocá para oscuro)' : 'Modo oscuro (tocá para claro)';
   }
   // Al cambiar de tema, los colores se funden de uno al otro (si el navegador lo permite y no pediste menos movimiento)
@@ -482,11 +484,11 @@
     precio: ['Menor precio', (a, b) => a.rep.actual - b.rep.actual],
     precioMayor: ['Mayor precio', (a, b) => b.rep.actual - a.rep.actual],
     porMl: ['Menor precio por ml', (a, b) => porMlDe(a) - porMlDe(b)],
-    az: ['Marca (A–Z)', (a, b) => a.p.perf.marca.localeCompare(b.p.perf.marca) || a.p.perf.nombre.localeCompare(b.p.perf.nombre)],
+    az: ['A–Z', (a, b) => a.p.perf.marca.localeCompare(b.p.perf.marca) || a.p.perf.nombre.localeCompare(b.p.perf.nombre)],
   };
   const porMlDe = ({ p, rep }, ver) => (rep === p.botellas.reduce((a, b) => (b.actual < a.actual ? b : a)) ? Math.min(...p.botellas.map((b) => b.actual / b.ml)) : rep.actual / rep.ml);
   // Formas de ordenar de cada pestaña (la primera es como arranca).
-  // En "Todos los perfumes" arranca por marca y nombre (A–Z) y en el menú solo están menor y mayor precio
+  // En "Todos los perfumes" arranca por marca y nombre (A–Z); el menú tiene A–Z, menor y mayor precio
   // (para el descuento está la pestaña Descuentos).
   const ORDENES_DE = {
     todos: ['az', 'precio', 'precioMayor'],
@@ -600,9 +602,9 @@
     const cuentas = Object.fromEntries(Object.keys(VISTAS).map((v) => [v, itemsDe(v, base, est.tamanos).filter(enRangoDePrecio).length]));
     const items = itemsDe(ver, base, est.tamanos).filter(enRangoDePrecio).sort(ORDENES[ordenDe(ver)][1]);
     // Menú de ordenar propio (con el look de la página, no el menú gris del sistema)
-    const actual = ordenDe(ver), enMenu = ORDENES_DE[ver].filter((k) => !(ver === 'todos' && k === 'az'));
+    const actual = ordenDe(ver), enMenu = ORDENES_DE[ver];
     const orden = `<div class="ordenar"><span id="ordenar-titulo">Ordenar por</span><div class="menu-orden">
-      <button type="button" class="selector menu-orden__boton" data-menu-orden aria-haspopup="listbox" aria-expanded="false" aria-labelledby="ordenar-titulo">${actual === 'az' ? 'A–Z' : ORDENES[actual][0]}</button>
+      <button type="button" class="selector menu-orden__boton" data-menu-orden aria-haspopup="listbox" aria-expanded="false" aria-labelledby="ordenar-titulo">${ORDENES[actual][0]}</button>
       <div class="menu-orden__lista" role="listbox" hidden>${enMenu.map((k) => `<button type="button" role="option" class="menu-orden__opcion ${actual === k ? 'activa' : ''}" aria-selected="${actual === k}" data-ordenar="${ver}" data-valor="${k}">${ORDENES[k][0]}${I.tilde}</button>`).join('')}</div></div></div>`;
     // Los filtros que están puestos, como pastillas que se sacan con la ✕
     const activos = [
@@ -881,11 +883,95 @@
     else if (r === 'perfumerias') vistaPerfumerias();
     else vistaInicio();
     if (irA != null) window.scrollTo(0, irA);
+    moverIndicadores();
     activarGraficos();
     document.querySelectorAll('.hoja__foto img[data-grande]').forEach((g) => {
       const url = g.dataset.grande, pre = new Image();
       pre.src = url;
       pre.decode().then(() => { grandesListas.add(url); if (g.isConnected) g.src = url; }).catch(() => {});
+    });
+  }
+
+  /* ── Movimientos (ideas del reel "Looks fine. Moves cheap") ─────────────
+     Todo respeta "reducir movimiento" de la Mac: si está prendido, no se anima nada. */
+  const sinMovimiento = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Subrayado de la barra de arriba y fondo de "Mostrar" (menú lateral): se deslizan de la opción anterior a la nueva
+  const indicadores = { nav: null, lateral: null };
+  function deslizar(nombre, caja, activo, clase) {
+    if (!caja) return;
+    let ind = caja.querySelector(':scope > .' + clase);
+    if (!ind) { ind = document.createElement('span'); ind.className = clase; ind.setAttribute('aria-hidden', 'true'); caja.prepend(ind); }
+    caja.classList.add('con-indicador');
+    if (!activo) { ind.style.opacity = 0; indicadores[nombre] = null; return; }
+    const c = caja.getBoundingClientRect(), a = activo.getBoundingClientRect();
+    const nuevo = { x: a.left - c.left, y: a.top - c.top, w: a.width, h: a.height };
+    const viejo = indicadores[nombre];
+    const poner = (r) => { ind.style.transform = `translate(${r.x}px, ${r.y}px)`; ind.style.width = r.w + 'px'; ind.style.height = r.h + 'px'; };
+    ind.style.transition = 'none';
+    poner(viejo && !sinMovimiento() ? viejo : nuevo);
+    ind.style.opacity = 1;
+    ind.getBoundingClientRect();   // el navegador "anota" la posición vieja antes de moverlo
+    ind.style.transition = '';
+    poner(nuevo);
+    indicadores[nombre] = nuevo;
+  }
+  function moverIndicadores() {
+    deslizar('nav', $('.nav'), $('.nav a.activo'), 'nav__linea');
+    const mostrar = $('.lateral .opcion.activa');
+    deslizar('lateral', mostrar && mostrar.parentNode, mostrar, 'opcion__fondo');
+  }
+  window.addEventListener('resize', () => { indicadores.nav = indicadores.lateral = null; moverIndicadores(); });
+  document.fonts && document.fonts.ready.then(() => { indicadores.nav = null; moverIndicadores(); });
+
+  // Al cambiar el orden, cada tarjeta se desliza desde donde estaba a su lugar nuevo
+  function posicionesCartas() {
+    const m = new Map();
+    document.querySelectorAll('.listado .carta[data-abrir]').forEach((c) => m.set(c.dataset.abrir, c.getBoundingClientRect()));
+    return m;
+  }
+  function animarReorden(antes) {
+    if (sinMovimiento() || !antes.size) return;
+    const alto = innerHeight;
+    document.querySelectorAll('.listado .carta[data-abrir]').forEach((c) => {
+      const n = c.getBoundingClientRect();
+      if (n.top > alto * 1.5) return;   // las que quedan muy abajo no se ven: no hace falta animarlas
+      const v = antes.get(c.dataset.abrir);
+      if (v && v.top < alto * 1.5) {
+        const dx = v.left - n.left, dy = v.top - n.top;
+        if (dx || dy) c.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 520, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+      } else {
+        c.animate([{ opacity: 0, transform: 'translateY(16px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2, .8, .2, 1)' });
+      }
+    });
+  }
+
+  // En la ficha, al cambiar de tamaño los precios "cuentan" del valor anterior al nuevo
+  const numeroDe = (txt) => Number(String(txt).replace(/\D/g, '')) || 0;
+  function preciosFicha() {
+    const m = new Map();
+    document.querySelectorAll('.ficha .pub').forEach((f) => {
+      const t = f.querySelector('.pub__tienda b'), b = f.querySelector('.pub__precio b');
+      if (t && b) m.set(t.textContent, numeroDe(b.textContent));
+    });
+    return m;
+  }
+  function contarPrecios(antes) {
+    if (sinMovimiento() || !antes.size) return;
+    const promedio = [...antes.values()].reduce((a, v) => a + v, 0) / antes.size;
+    document.querySelectorAll('.ficha .pub').forEach((f) => {
+      const t = f.querySelector('.pub__tienda b'), b = f.querySelector('.pub__precio b');
+      if (!t || !b) return;
+      const hasta = numeroDe(b.textContent), desde = antes.get(t.textContent) || promedio;
+      if (!hasta || Math.abs(desde - hasta) < 1) return;
+      b.classList.add('contando');
+      const inicio = performance.now(), dura = 600;
+      const paso = (ahora) => {
+        const k = Math.min(1, (ahora - inicio) / dura), suave = 1 - Math.pow(1 - k, 3);
+        b.textContent = plata(desde + (hasta - desde) * suave);
+        if (k < 1 && b.isConnected) requestAnimationFrame(paso); else b.classList.remove('contando');
+      };
+      requestAnimationFrame(paso);
     });
   }
 
@@ -937,13 +1023,18 @@
     if (t.classList.contains('buscador__boton')) return;   // lo maneja el "submit" del buscador
     if ('menuOrden' in d) { abrirMenuOrden(t.parentNode, t.getAttribute('aria-expanded') !== 'true'); return; }
     if (d.ordenar) {
-      // En "Todos", tocar otra vez la opción elegida la saca y vuelve al orden A–Z
-      est.orden[d.ordenar] = d.ordenar === 'todos' && ordenDe('todos') === d.valor ? 'az' : d.valor;
-      est.limite = POR_PAGINA; guardarFiltros(); dibujar(); return;
+      const antes = posicionesCartas();
+      est.orden[d.ordenar] = d.valor;
+      est.limite = POR_PAGINA; guardarFiltros(); dibujar();
+      animarReorden(antes); return;
     }
     if (d.estrella) { alternarLista(d.estrella); dibujar(); return; }
     if (d.quitar) { alternarLista(d.quitar); dibujar(); return; }
-    if (d.ml) { history.replaceState(null, '', linkFicha(fichaAnterior, d.ml)); hashDibujado = location.hash; est.todasLasTiendas = false; dibujar(); return; }
+    if (d.ml) {
+      const antes = preciosFicha();
+      history.replaceState(null, '', linkFicha(fichaAnterior, d.ml)); hashDibujado = location.hash; est.todasLasTiendas = false; dibujar();
+      contarPrecios(antes); return;
+    }
     if ('todasTiendas' in d) { est.todasLasTiendas = !est.todasLasTiendas; dibujar(); return; }
     if (d.rango) { est.rango = d.rango === 'todo' ? 'todo' : Number(d.rango); dibujar(); return; }
     if ('abrirFiltros' in d) { est.filtrosAbiertos = !est.filtrosAbiertos; dibujar(); return; }
