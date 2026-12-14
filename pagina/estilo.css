@@ -848,9 +848,9 @@ img.sin-medir { opacity: 0; }
   mask-image: radial-gradient(ellipse 70% 85% at 50% 0%, #000 30%, transparent 100%);
   pointer-events: none;
 }
-:root { --punto-fondo: rgba(20, 27, 45, .2); }
-:root[data-theme="dark"] { --punto-fondo: rgba(244, 241, 234, .22); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --punto-fondo: rgba(244, 241, 234, .22); } }
+:root { --punto-fondo: transparent; }   /* los puntitos del inicio se reemplazaron por el grano */
+:root[data-theme="dark"] { --punto-fondo: transparent; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --punto-fondo: transparent; } }
 /* El inicio deja ver los puntitos (solo queda el resplandor, sin la franja lisa) */
 .hero::before { background: radial-gradient(ellipse min(720px, 90vw) 300px at 50% 42%, var(--brillo-hero), var(--brillo-hero-2) 72%); }
 
@@ -969,7 +969,7 @@ img.sin-medir { opacity: 0; }
 /* ── Movimientos del reel ─────────────────────────────── */
 /* Subrayado de la barra de arriba: uno solo que se desliza a la sección nueva */
 .nav.con-indicador { position: absolute; }
-@media (max-width: 720px) { .nav.con-indicador { position: relative; } }
+@media (max-width: 720px) { .nav.con-indicador { position: relative; left: auto; } }   /* sin el "50 %" de la compu: si no, el menú se iba fuera de la pantalla */
 .nav__linea {
   position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0;
 }
@@ -1009,3 +1009,15 @@ img.sin-medir { opacity: 0; }
 .deslizando > .opcion, .deslizando > .opcion:hover { background: none; }
 .deslizando > .opcion.saliendo { color: var(--texto-2); font-weight: 400; }
 .deslizando > .opcion.llegando { color: var(--texto); font-weight: 500; }
+
+/* ── Fondo con grano (como una foto de película o un papel), en claro y en oscuro ──
+   El grano es ruido que dibuja el propio navegador (no es una foto): queda detrás de todo, y las tarjetas,
+   la barra y los menús lo tapan con su propio fondo. --grano = cuánto se nota. */
+:root { --grano: .10; }
+:root[data-theme="dark"] { --grano: .075; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --grano: .075; } }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: var(--grano);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+}
