@@ -49,6 +49,8 @@ class Correcciones:
     # para la versión de hombre y otra para la de mujer
     unir: list = field(default_factory=list)
     ignorar: List[str] = field(default_factory=list)
+    # [(marca, nombre, género)]: el género correcto cuando las tiendas no se ponen de acuerdo
+    generos: list = field(default_factory=list)
 
 
 def leer_marcas() -> List[Marca]:
@@ -79,6 +81,10 @@ def leer_correcciones() -> Correcciones:
     for r in _renglones("correcciones.txt"):
         if r.lower().startswith("ignorar:"):
             c.ignorar.append(comparable(r.split(":", 1)[1]))
+        elif r.lower().startswith("genero:") and "=>" in r and "|" in r:
+            izq, genero = r.split(":", 1)[1].split("=>", 1)
+            marca, nombre = izq.split("|", 1)
+            c.generos.append((comparable(marca), nombre.strip(), genero.strip().capitalize()))
         elif "=>" in r and "|" in r:
             izq, correcto = r.split("=>", 1)
             marca, nombre = izq.split("|", 1)

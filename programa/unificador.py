@@ -564,6 +564,24 @@ def agrupar(pubs: List[dict], marcas: List[Marca], corr: Correcciones) -> Dict[s
         if candidatos:
             _mover(perfumes, clave, max(candidatos, key=lambda k: len(perfumes[k]["pubs"])))
 
+    # ── 3a. Género puesto a mano (correcciones.txt, "genero: Marca | Nombre => Masculino") ──
+    # Manda sobre lo que digan las tiendas; si alguna lo marcó "de mujer", se vuelve a juntar.
+    for marca_txt, nombre, genero in corr.generos:
+        m = next((m for m in marcas if marca_txt in m.todas()), None)
+        if not m:
+            continue
+        pal = _palabras_clave(m, _separar(nombre)[0])
+        for clave in [k for k in perfumes if k.split("|")[0] == comparable(m.nombre)
+                      and k.split("|")[1].replace(" ~f", "") == pal]:
+            if " ~f|" in clave:
+                base = clave.replace(" ~f|", "|")
+                if base in perfumes:
+                    _mover(perfumes, clave, base)
+                else:
+                    perfumes[base] = perfumes.pop(clave)
+                clave = base
+            perfumes[clave]["_generos"] = Counter({genero: 1})
+
     # ── 3b. Versión de mujer de un perfume de hombre ────────────────────────
     # Si el perfume "base" es de hombre (y tiene más publicaciones), lo que las tiendas marcaron
     # como de mujer es otro perfume (Code ≠ Code Woman) y queda aparte, con "for Her" en el nombre.

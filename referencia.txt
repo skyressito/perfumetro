@@ -415,3 +415,34 @@ Yves Saint Laurent | Y Eau de Parfum Intense | Masculino
 Yves Saint Laurent | Y Eau de Toilette | Masculino
 Yves Saint Laurent | Y Elixir | Masculino
 Yves Saint Laurent | Y Le Parfum | Masculino
+
+# Afnan (agregada el 18/12/2026)
+Afnan | 9am | Masculino
+Afnan | 9am Dive | Unisex
+Afnan | 9am Coral | Femenino
+Afnan | 9pm | Masculino
+Afnan | 9pm Pour Femme | Femenino
+Afnan | 9pm Elixir | Masculino
+Afnan | 9pm Night Out | Masculino
+Afnan | 9pm Rebel | Unisex
+Afnan | 9pm White | Masculino
+Afnan | Turathi Blue | Masculino
+Afnan | Turathi Electric | Masculino
+Afnan | Turathi Purple | Femenino
+Afnan | Turathi Red | Femenino
+Afnan | Supremacy Silver | Masculino
+Afnan | Supremacy Noir | Masculino
+Afnan | Supremacy In Heaven | Masculino
+Afnan | Supremacy Collector's Edition | Masculino
+Afnan | Supremacy Pink | Femenino
+Afnan | Supremacy Purple | Femenino
+Afnan | Rare Carbon | Masculino
+Afnan | Mystique Bouquet | Femenino
+Afnan | Zimaya Fatima Pink | Femenino
+Afnan | Zimaya Zukhruf Pink | Femenino
+Afnan | Zimaya Inekas Solis | Masculino
+Afnan | Zimaya Ghayath | Unisex
+Afnan | Zimaya Rabab Gems | Unisex
+Afnan | Zimaya Sharaf Blend | Unisex
+Afnan | Zimaya Amber Is Great | Unisex
+Afnan | Zimaya Tiramisu Caramel | Unisex

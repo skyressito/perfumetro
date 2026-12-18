@@ -46,7 +46,7 @@ python3 actualizar.py --solo Rouge     # consulta solo esa tienda (o varias: --s
 | Parfumerie | — | ❌ Bloquea las consultas automáticas, queda afuera |
 | Lucatmi | Shopify | ⏸ No vende ninguna de las marcas que seguimos |
 
-Una consulta completa a las 18 tiendas con las 17 marcas tarda unos 15 a 20 minutos.
+Una consulta completa a las 18 tiendas con las 18 marcas tarda unos 15 a 20 minutos.
 La lista se revisó contra AlPerfume y Perfumetto el 6/12/2026.
 
 ---
@@ -157,6 +157,13 @@ Agregá en `correcciones.txt`:
 
 ```
 ignorar: body lotion
+```
+
+### Un perfume aparece como de mujer (o de hombre) y no lo es
+El género sale de lo que dice cada tienda. Si no se ponen de acuerdo, fijalo en `correcciones.txt`:
+
+```
+genero: Afnan | 9am => Masculino
 ```
 
 ### Una tienda cambió de plataforma

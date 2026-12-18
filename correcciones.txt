@@ -14,6 +14,11 @@
 #     ignorar: texto que aparece en el título
 #     Ejemplo:
 #     ignorar: tester
+#
+#  3) GÉNERO: cuando las tiendas no se ponen de acuerdo si es de hombre, de mujer o unisex
+#     genero: Marca | nombre => Masculino / Femenino / Unisex
+#     Ejemplo:
+#     genero: Afnan | 9am => Masculino
 # ─────────────────────────────────────────────────────────────
 
 Azzaro | Azzaro => Azzaro pour Homme
@@ -345,3 +350,50 @@ Dior | Miss Dior 2026 => Miss Dior EDP
 Dolce & Gabbana | Devotion Intense => Devotion EDP Intense
 Givenchy | L'Interdit Le Parfum => L'Interdit Parfum
 
+
+# Afnan: cada tienda escribe distinto la línea 9am / 9pm (con o sin espacio, con el color del frasco o "Ux")
+Afnan | 9 Am => 9am
+Afnan | 9am White => 9am
+Afnan | 9 Am White => 9am
+Afnan | 9am White Ux => 9am
+Afnan | 9 Am Dive => 9am Dive
+Afnan | 9 Am Dive Blue => 9am Dive
+Afnan | 9am Dive Blue => 9am Dive
+Afnan | 9am Dive Blue Ux => 9am Dive
+# 9am Pour Femme (frasco coral): algunas tiendas no dicen "Femme", así que se lo llama por el color
+Afnan | 9 Am Femme => 9am Coral
+Afnan | 9 Pm => 9pm
+Afnan | 9 Pm Black => 9pm
+Afnan | 9pm Black => 9pm
+Afnan | 9 Pm Femme => 9pm Pour Femme
+Afnan | 9 Pm Purple => 9pm Pour Femme
+Afnan | 9pm Femme Purple => 9pm Pour Femme
+Afnan | 9 Pm Intense Elixir => 9pm Elixir
+Afnan | 9 Pm Night Out Extrait de Parfum => 9pm Night Out
+Afnan | 9 Pm Rebel => 9pm Rebel
+Afnan | Turathi Homme Blue => Turathi Blue
+Afnan | Turathi Purple Afnan => Turathi Purple
+Afnan | Zimaya Fatima Pink Afnan => Zimaya Fatima Pink
+Afnan | Zimaya Tiramisu Carame => Zimaya Tiramisu Caramel
+Afnan | Supremacy Collector's => Supremacy Collector's Edition
+Afnan | 9am Femme Coral => 9am Coral
+Afnan | 9pm Purple pour Femme => 9pm Pour Femme
+# "9pm" a secas se mostraba "9pm Eau de Parfum" (porque existe el 9pm Elixir): se fija el nombre
+Afnan | 9 Pm EDP => 9pm
+Afnan | 9 Pm Black EDP => 9pm
+Afnan | 9pm Black EDP => 9pm
+Afnan | 9pm Purple pour Femme Afnan => 9pm Pour Femme
+
+# Afnan: género (las tiendas no se ponían de acuerdo)
+genero: Afnan | 9am => Masculino
+genero: Afnan | 9am Dive => Unisex
+genero: Afnan | 9am Coral => Femenino
+genero: Afnan | 9pm => Masculino
+genero: Afnan | 9pm Pour Femme => Femenino
+genero: Afnan | 9pm Elixir => Masculino
+genero: Afnan | 9pm Night Out => Masculino
+genero: Afnan | 9pm Rebel => Unisex
+genero: Afnan | 9pm White => Unisex
+genero: Afnan | Turathi Blue => Masculino
+genero: Afnan | Turathi Electric => Masculino
+genero: Afnan | Supremacy Noir => Masculino
