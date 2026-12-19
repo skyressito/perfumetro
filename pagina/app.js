@@ -90,6 +90,7 @@
   // BOTELLA = un perfume en un tamaño (ej. Sauvage EDP 100 ml), con el mejor precio entre tiendas.
   const botellas = [];
   const perfumes = [];
+  const sinStock = [];   // perfumes que hoy no tienen stock en ninguna tienda
   DATOS.perfumes.forEach((perf) => {
     const porMl = {};
     perf.pubs.filter((x) => x.presentacion === 'Botella').forEach((x) => (porMl[x.ml] ||= []).push(x));
@@ -119,7 +120,16 @@
       botellas.push(b);
       propias.push(b);
     });
-    if (!propias.length) return;
+    if (!propias.length) {
+      // Sin stock en ninguna tienda: igual se muestra (al final, con la banda "Sin stock") para que se sepa que está cargado
+      const frascos = perf.pubs.filter((x) => x.presentacion === 'Botella');
+      if (frascos.length) sinStock.push({
+        perf, botellas: [], agotados: agotados.sort((a, b) => a - b), sinStock: true, desde: Infinity, maxDesc: 0,
+        imagen: mejorFoto(frascos) || perf.imagen,
+        buscar: sinAcentos(`${perf.marca} ${perf.nombre} ${abreviar(perf.concentracion)}`),
+      });
+      return;
+    }
     propias.sort((a, b) => a.ml - b.ml);
     perfumes.push({
       perf, botellas: propias, agotados: agotados.sort((a, b) => a - b),
@@ -130,7 +140,11 @@
     });
   });
   const porClave = new Map(botellas.map((b) => [b.clave, b]));
-  const porPerfume = new Map(perfumes.map((p) => [p.perf.clave, p]));
+  const porPerfume = new Map([...perfumes, ...sinStock].map((p) => [p.perf.clave, p]));
+  const porNombre = (a, b) => a.perf.marca.localeCompare(b.perf.marca) || a.perf.nombre.localeCompare(b.perf.nombre);
+  // Los agotados que pasan los filtros (no se muestran si filtraste por precio: no tienen precio)
+  const agotadosQuePasan = (pasa, tamanos = est.tamanos) => (est.precioMin || est.precioMax ? [] : sinStock
+    .filter((p) => pasa(p) && (!tamanos.length || p.agotados.some((ml) => tamanos.includes(ml)))).sort(porNombre));
   const marcas = [...new Set(perfumes.map((p) => p.perf.marca))].sort((a, b) => a.localeCompare(b));
   const tiendasConDatos = [...new Set(botellas.flatMap((b) => b.pubs.map((x) => x.tienda)))];
 
@@ -387,14 +401,14 @@
     const palabras = sinAcentos(input.value).trim().split(/\s+/).filter(Boolean);
     if (!palabras.length) { cerrarSugerencias(caja); return; }
     const nombreSin = (p) => sinAcentos(p.perf.nombre);
-    const todos = perfumes.filter((p) => palabras.every((w) => p.buscar.includes(w)));
-    // Primero los que el nombre empieza con lo que escribiste, después los de tu género, después por nombre
-    todos.sort((a, b) => (nombreSin(b).startsWith(palabras[0]) - nombreSin(a).startsWith(palabras[0]))
+    const todos = [...perfumes, ...sinStock].filter((p) => palabras.every((w) => p.buscar.includes(w)));
+    // Primero los que tienen stock, después los que el nombre empieza con lo que escribiste, después los de tu género, después por nombre
+    todos.sort((a, b) => (!!a.sinStock - !!b.sinStock) || (nombreSin(b).startsWith(palabras[0]) - nombreSin(a).startsWith(palabras[0]))
       || (pasaGenero(b.perf) - pasaGenero(a.perf)) || a.perf.nombre.localeCompare(b.perf.nombre));
     const fila = (p, i) => `<a class="sugerencia" role="option" id="sug-${i}" href="${linkFicha(p.perf.clave)}">
         <span class="miniatura foto-fondo">${foto(p.imagen)}</span>
         <span class="sugerencia__texto"><small>${esc(p.perf.marca)}</small><b>${esc(nombreCorto(p.perf))}</b></span>
-        <span class="sugerencia__precio"><small>desde</small> ${plata(p.desde)}</span></a>`;
+        ${p.sinStock ? '<span class="sugerencia__precio sugerencia__precio--agotado">Sin stock</span>' : `<span class="sugerencia__precio"><small>desde</small> ${plata(p.desde)}</span>`}</a>`;
     caja.innerHTML = todos.length
       ? todos.slice(0, MAX_SUGERENCIAS).map(fila).join('') + (todos.length > MAX_SUGERENCIAS ? `<button type="submit" class="sugerencias__todos">Ver los ${todos.length} resultados ${I.flecha}</button>` : '')
       : `<div class="sugerencias__nada">No encontramos perfumes con “${esc(input.value.trim())}”</div>`;
@@ -411,11 +425,12 @@
 
   /* ── Tarjetas (cuadrados con foto grande) ────────────── */
   const SEP = '@@';   // separa perfume y tamaño en data-abrir
-  function tarjeta({ perf, ml, imagen, insignia, insigniaClase, estrellaDe, detalleTxt, extra, precio, debajo, pie }) {
-    return `<article class="carta" data-abrir="${esc(perf.clave + SEP + (ml || ''))}" tabindex="0" role="link" aria-label="${esc(perf.marca + ' ' + perf.nombre)}">
+  function tarjeta({ perf, ml, imagen, insignia, insigniaClase, estrellaDe, detalleTxt, extra, precio, debajo, pie, agotado }) {
+    return `<article class="carta ${agotado ? 'carta--agotada' : ''}" data-abrir="${esc(perf.clave + SEP + (ml || ''))}" tabindex="0" role="link" aria-label="${esc(perf.marca + ' ' + perf.nombre)}">
       <div class="carta__foto foto-fondo">
         ${foto(imagen, true, false, porPerfume.get(perf.clave)?.imagen, true)}
         ${insignia ? `<span class="insignia ${insigniaClase || ''}">${insignia}</span>` : ''}
+        ${agotado ? bandaSinStock : ''}
         ${estrellaDe ? `<button class="estrella carta__estrella ${enLista(estrellaDe) ? 'on' : ''}" data-estrella="${esc(estrellaDe)}" aria-label="${enLista(estrellaDe) ? 'Quitar de' : 'Agregar a'} Mi lista">${I.estrella(enLista(estrellaDe))}</button>` : ''}
       </div>
       <div class="carta__cuerpo">
@@ -423,11 +438,14 @@
         <h3 class="carta__nombre">${esc(nombreCorto(perf))}</h3>
         <div class="carta__detalle">${detalleTxt}</div>
         ${extra || ''}
-        <div class="carta__precio"><b>${precio}</b>${debajo ? `<small>${debajo}</small>` : ''}</div>
+        ${precio ? `<div class="carta__precio"><b>${precio}</b>${debajo ? `<small>${debajo}</small>` : ''}</div>` : ''}
         ${pie || ''}
       </div>
     </article>`;
   }
+  // La banda en diagonal sobre la foto (como en AlPerfume)
+  const bandaSinStock = `<span class="banda-agotado" aria-label="Sin stock"><span>${'SIN STOCK · '.repeat(6)}</span></span>`;
+  const cartaAgotada = (p) => tarjeta({ perf: p.perf, imagen: p.imagen, agotado: true, detalleTxt: `${p.agotados.join(' · ')} ml` });
   const grilla = (cartas) => `<div class="grilla">${cartas.join('')}</div>`;
   const sinResultados = '<div class="vacio"><b>No encontramos ese perfume</b>Probá con otra palabra o sacá algún filtro.</div>';
   const tamanosDe = (p) => `${p.botellas.map((b) => b.ml).join(' · ')} ml`;
@@ -451,7 +469,8 @@
       return { p, rep };
     }).filter(Boolean);
   }
-  function cartaItem({ p, rep }, ver) {
+  function cartaItem({ p, rep, agotado }, ver) {
+    if (agotado) return cartaAgotada(p);
     if (ver === 'todos') return tarjeta({
       perf: p.perf, imagen: p.imagen,
       insignia: p.maxDesc ? `hasta −${pct(p.maxDesc)}` : '',
@@ -473,7 +492,7 @@
     });
   }
   const gridItems = (items, ver) => (items.length ? grilla(items.map((i) => cartaItem(i, ver))) : sinResultados);
-  const gridPerfumes = (lst) => gridItems(itemsDe('todos', lst), 'todos');
+  const gridPerfumes = (lst) => gridItems(lst.map((p) => (p.sinStock ? { p, agotado: true } : itemsDe('todos', [p])[0])).filter(Boolean), 'todos');
 
   /* ── Formas de ordenar (las mismas que AlPerfume) ── */
   const ORDENES = {
@@ -510,8 +529,9 @@
     const deGenero = perfumes.filter((p) => pasaGenero(p.perf));
     let cuerpo;
     if (q) {
-      const lst = perfumes.filter((p) => pasaFiltros(p.perf, p.buscar, true, false)).sort((a, b) => a.perf.marca.localeCompare(b.perf.marca) || a.perf.nombre.localeCompare(b.perf.nombre));
-      const ocultos = perfumes.filter((p) => pasaFiltros(p.perf, p.buscar, false, false)).length - lst.length;
+      const lst = [...perfumes.filter((p) => pasaFiltros(p.perf, p.buscar, true, false)).sort(porNombre),
+        ...agotadosQuePasan((p) => pasaFiltros(p.perf, p.buscar, true, false), [])];
+      const ocultos = [...perfumes, ...sinStock].filter((p) => pasaFiltros(p.perf, p.buscar, false, false)).length - lst.length;
       cuerpo = `<section class="bloque"><div class="seccion-cabeza"><div><h2>Resultados para “${esc(q)}”</h2><p class="seccion-bajada">${lst.length} ${lst.length === 1 ? 'perfume' : 'perfumes'}</p></div>
         ${ocultos ? `<button class="ver-todos" data-todos-generos>Mostrar también los de mujer y unisex (${ocultos})</button>` : ''}</div>
         ${gridPerfumes(lst.slice(0, est.limite))}${botonMas(lst.length)}</section>`;
@@ -601,6 +621,8 @@
     const base = perfumes.filter((p) => pasaFiltros(p.perf, p.buscar));
     const cuentas = Object.fromEntries(Object.keys(VISTAS).map((v) => [v, itemsDe(v, base, est.tamanos).filter(enRangoDePrecio).length]));
     const items = itemsDe(ver, base, est.tamanos).filter(enRangoDePrecio).sort(ORDENES[ordenDe(ver)][1]);
+    if (ver === 'todos') items.push(...agotadosQuePasan((p) => pasaFiltros(p.perf, p.buscar)).map((p) => ({ p, agotado: true })));
+    cuentas.todos = ver === 'todos' ? items.length : cuentas.todos + agotadosQuePasan((p) => pasaFiltros(p.perf, p.buscar)).length;
     // Menú de ordenar propio (con el look de la página, no el menú gris del sistema)
     const actual = ordenDe(ver), enMenu = ORDENES_DE[ver];
     const orden = `<div class="ordenar"><span id="ordenar-titulo">Ordenar por</span><div class="menu-orden">
@@ -725,6 +747,7 @@
       app.innerHTML = `<div class="vacio"><b>No encontramos ese perfume</b>Puede que ya no tenga stock en ninguna tienda. <a class="abrir" href="#/">Volver al inicio</a></div>`;
       return;
     }
+    if (p.sinStock) { fichaAgotada(p); return; }
     const sets = setsDe(p);
     const verSets = mlTxt === 'set' && sets.length > 0;
     const pedido = Number(mlTxt) || null;
@@ -761,6 +784,38 @@
           ${grafico(b)}
         </section>`}
         ${deLinea.length ? `<section class="bloque"><div class="seccion-cabeza"><h2>Otras versiones</h2></div>${gridPerfumes(deLinea.slice(0, 10)).replace('class="grilla"', 'class="grilla grilla--5"')}</section>` : ''}
+        ${deMarca.length ? `<section class="bloque"><div class="seccion-cabeza"><h2>Más de ${esc(p.perf.marca)}</h2>
+          ${deMarca.length > 10 ? `<button class="ver-todos" data-ir-marca="${esc(p.perf.marca)}">Ver los ${deMarca.length} ${I.flecha}</button>` : ''}</div>${gridPerfumes(deMarca.slice(0, 10)).replace('class="grilla"', 'class="grilla grilla--5"')}</section>` : ''}
+      </div>`;
+  }
+
+  // Ficha de un perfume sin stock: dónde se vende y el último precio que vimos en cada tienda
+  function fichaAgotada(p) {
+    const ultimo = (x) => { const h = x.historia.filter((d) => d[1] != null); return h.length ? h[h.length - 1] : null; };
+    const tiendas = unaPorTienda(p.perf.pubs.filter((x) => x.presentacion === 'Botella'));
+    const datos = [p.perf.genero, p.perf.concentracion].filter(Boolean).join(' · ');
+    const deMarca = perfumes.filter((o) => o.perf.marca === p.perf.marca && pasaGenero(o.perf)).sort((x, y) => y.maxDesc - x.maxDesc || x.desde - y.desde);
+    document.title = `${nombreCorto(p.perf)} · ${p.perf.marca} · perfumetro`;
+    app.innerHTML = `
+      <div class="ficha">
+        <nav class="migas" aria-label="Estás en"><a href="#/">Inicio</a> › <button data-ir-marca="${esc(p.perf.marca)}">${esc(p.perf.marca)}</button> › <span>${esc(nombreCorto(p.perf))}</span></nav>
+        <div class="ficha__grid">
+          <div class="ficha__izq">
+            <div class="hoja__foto foto-fondo carta--agotada">${foto(p.imagen, false, true)}${bandaSinStock}</div>
+            <p class="ficha__datos">${datos ? `${esc(datos)} · ` : ''}<a class="abrir" href="https://www.fragrantica.es/buscar/?query=${encodeURIComponent(p.perf.marca + ' ' + p.perf.nombre)}" target="_blank" rel="noopener">Notas en Fragrantica ${I.externo}</a></p>
+          </div>
+          <div class="ficha__der">
+            <button class="fila__marca marca-enlace" data-ir-marca="${esc(p.perf.marca)}">${esc(p.perf.marca)}</button>
+            <h1>${esc(nombreCorto(p.perf))}</h1>
+            ${tamanos(p, null, false)}
+            <p class="ficha__resumen">Hoy no hay stock en ninguna perfumería. Cuando alguna lo reponga, aparece acá con su precio.</p>
+            <div class="pubs pubs--tarjetas">${tiendas.map((x) => { const u = ultimo(x); return `
+              <div class="pub pub--agotada">
+                <div class="pub__tienda"><b>${esc(x.tienda)}</b> <span class="sello sello--gris">sin stock</span><small class="pub__titulo">${x.ml} ml</small></div>
+                <div class="pub__precio">${u ? `<b>${plata(u[1])}</b><small>último precio, ${fechaCorta(u[0])}</small>` : x.final ? `<b>${plata(x.final)}</b><small>precio publicado</small>` : ''}</div>
+                <a class="boton ir-tienda" href="${esc(x.link)}" target="_blank" rel="noopener">Ver en ${esc(x.tienda)} ${I.flecha}</a></div>`; }).join('')}</div>
+          </div>
+        </div>
         ${deMarca.length ? `<section class="bloque"><div class="seccion-cabeza"><h2>Más de ${esc(p.perf.marca)}</h2>
           ${deMarca.length > 10 ? `<button class="ver-todos" data-ir-marca="${esc(p.perf.marca)}">Ver los ${deMarca.length} ${I.flecha}</button>` : ''}</div>${gridPerfumes(deMarca.slice(0, 10)).replace('class="grilla"', 'class="grilla grilla--5"')}</section>` : ''}
       </div>`;
