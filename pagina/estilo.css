@@ -30,7 +30,7 @@
   --sombra: 0 1px 2px rgba(20, 27, 45, .05), 0 8px 24px rgba(20, 27, 45, .08);
   --radio: 12px;
   --curva: cubic-bezier(0.22, 1, 0.36, 1);
-  --sans: "Instrument Sans", -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  --sans: "Jost", "Futura", -apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
   --mono: var(--sans); /* los precios usan la misma letra, con números del mismo ancho */
 }
 
@@ -86,7 +86,7 @@
 
 * { box-sizing: border-box; }
 html { -webkit-font-smoothing: antialiased; }
-body { margin: 0; background: var(--fondo); color: var(--texto); font: 14px/1.45 var(--sans); font-variant-numeric: tabular-nums; overflow-x: clip; }
+body { margin: 0; background: var(--fondo); color: var(--texto); font: 15px/1.45 var(--sans); font-variant-numeric: tabular-nums; overflow-x: clip; }
 a { color: inherit; text-decoration: none; }
 button, input, select { font: inherit; color: inherit; }
 img { display: block; max-width: 100%; }
@@ -101,7 +101,7 @@ kbd { font: 11px var(--mono); border: 1px solid var(--linea-2); border-bottom-wi
 /* ── Barra superior ─────────────────────────────────────── */
 .barra-sup { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--fondo) 85%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--linea); }
 .barra-sup__fila { display: flex; align-items: center; gap: 16px; height: 56px; }
-.marca-app { display: flex; align-items: center; gap: 8px; font-weight: 500; font-size: 17px; letter-spacing: -0.03em; }
+.marca-app { display: flex; align-items: center; gap: 8px; font-weight: 500; font-size: 19px; letter-spacing: 0; }
 .marca-app svg { color: var(--acento); }
 .estado { margin-left: auto; position: relative; font-size: 13px; color: var(--texto-2); }
 .estado summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; }
@@ -476,7 +476,7 @@ a.pestana { text-decoration: none; }
 .sello--verde { background: var(--verde); color: var(--sobre-verde); text-transform: uppercase; letter-spacing: .03em; font-size: 10px; padding: 2px 6px; vertical-align: 2px; }
 .pub__precio { text-align: right; line-height: 1.2; }
 .pub__precio s { display: block; font-size: 13px; color: var(--texto-3); }
-.pub__precio b { display: block; font-size: 24px; font-weight: 500; letter-spacing: -0.03em; white-space: nowrap; }
+.pub__precio b { display: block; font-size: 24px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; }
 .pub__precio small { display: block; font-size: 12px; color: var(--texto-3); }
 .pubs--tarjetas .ir-tienda { grid-column: 1 / -1; justify-content: center; height: 44px; border-radius: 999px; font-size: 14px; font-weight: 500; border-color: var(--linea-2); color: var(--texto); }
 .pubs--tarjetas .ir-tienda:hover { border-color: var(--texto-3); }
@@ -658,7 +658,7 @@ img.sin-medir { opacity: 0; }
 .marca-app svg { color: var(--acento); }
 .boton--acento:hover { opacity: .88; }
 
-/* ═════════ Menos plano: fotos en perla, títulos con serifa y profundidad ═════════ */
+/* ═════════ Menos plano: fotos en perla, títulos grandes y profundidad ═════════ */
 
 /* A · Fotos sobre Pearl White: el blanco de cada foto se funde con el fondo perla (multiply),
    así todas se ven de una misma familia, como el beige de AlPerfume */
@@ -669,15 +669,14 @@ img.sin-medir { opacity: 0; }
 .carta__foto { border-bottom: 0; }
 .carta__estrella { background: rgba(255, 253, 248, .85); }
 
-/* B · Letra con serifa (Fraunces) para títulos y nombres de perfumes */
-:root { --serif: "Fraunces", Georgia, "Times New Roman", serif; }
+/* B · Títulos y nombres de perfumes: Jost, la misma letra que el resto, liviana en los títulos grandes */
 .carta__nombre, .seccion-cabeza h2, .titulo h1, .ficha__der h1, .historial h2, .tienda h3 {
-  font-family: var(--serif); font-weight: 600; letter-spacing: -0.015em; font-optical-sizing: auto;
+  font-weight: 400; letter-spacing: -0.015em;
 }
-.carta__nombre { font-weight: 500; font-size: 17px; line-height: 1.2; }
+.carta__nombre { font-weight: 500; font-size: 18px; line-height: 1.2; letter-spacing: 0; }
 .seccion-cabeza h2 { font-size: 30px; }
 .titulo h1 { font-size: 38px; }
-.ficha__der h1 { font-size: 52px; letter-spacing: -0.02em; }
+.ficha__der h1 { font-size: 52px; }
 .historial h2 { font-size: 24px; }
 .tienda h3 { font-size: 20px; }
 @media (max-width: 560px) {
@@ -721,11 +720,11 @@ img.sin-medir { opacity: 0; }
 .acceso { transition: border-color .4s ease, box-shadow .5s ease, background-color .4s ease; }
 
 /* ── Tarjetas con más jerarquía: el precio manda; marca, tamaño y tienda quedan chicos y suaves ── */
-.carta .fila__marca { font-size: 11px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-3); }
+.carta .fila__marca { font-size: 13px; font-weight: 500; color: var(--texto-3); }
 .carta__nombre { margin: 2px 0 4px; }
 .carta__detalle { font-size: 12px; color: var(--texto-3); }
 .carta__precio { padding-top: 14px; gap: 2px 8px; }
-.carta__precio b { font-size: 24px; font-weight: 600; letter-spacing: -0.03em; color: var(--texto); }
+.carta__precio b { font-size: 24px; font-weight: 500; letter-spacing: -0.01em; color: var(--texto); }
 .carta__precio .desde { font-size: 12px; font-weight: 400; margin-right: 2px; }
 .carta__precio small { font-size: 13px; }
 .carta__benef { margin-top: 2px; font-size: 12px; font-weight: 500; }
@@ -903,7 +902,7 @@ img.sin-medir { opacity: 0; }
 .sugerencia .miniatura { width: 44px; height: 44px; border-radius: 8px; overflow: hidden; display: grid; place-items: center; padding: 4px; }
 .sugerencia .miniatura img { width: 100%; height: 100%; object-fit: contain; }
 .sugerencia__texto { display: flex; flex-direction: column; min-width: 0; }
-.sugerencia__texto small { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-3); }
+.sugerencia__texto small { font-size: 13px; color: var(--texto-3); }
 .sugerencia__texto b { font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sugerencia__precio { font-size: 14px; font-weight: 600; white-space: nowrap; }
 .sugerencia__precio small { font-size: 11px; font-weight: 400; color: var(--texto-3); }
