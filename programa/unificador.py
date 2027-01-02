@@ -84,6 +84,14 @@ ARREGLOS = [
     (r"\beau da parfum\b", "eau de parfum"),
     (r"\bedti\b", "edt intense"),
     (r"(?<!for )\bhim\b", "pour homme"),
+    # Rabanne: "1 Million", "One Millon", "Lady Milion", "Phanton", "EDPx", "Rcble"
+    (r"\bmil+i?on\b", "million"),
+    (r"\b1 million\b", "one million"),
+    (r"\bphanton\b", "phantom"),
+    (r"\bedpx\b", "edp"),
+    (r"\brcble\b", " "),
+    (r"\b(invictus|phantom|million gold for her) parfum edp\b", r"\1 parfum"),   # El Balcón: es el Parfum
+    (r"(?<=[a-z]) 1 (?=eau de)", " "),   # "Set Invictus 1 Eau de Toilette"
 ]
 CATEGORIA_NO = re.compile(r"maquillaje|tratamiento|skincare|cuidado|makeup|solar|cabello|"
                           r"extensiones de linea|body lotion")

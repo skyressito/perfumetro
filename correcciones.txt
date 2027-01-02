@@ -397,3 +397,103 @@ genero: Afnan | 9pm White => Unisex
 genero: Afnan | Turathi Blue => Masculino
 genero: Afnan | Turathi Electric => Masculino
 genero: Afnan | Supremacy Noir => Masculino
+
+# ── Rabanne (2/1/2027) ──
+# Raffe, Get The Look y Simplicity cargaron perfumes de Carolina Herrera como si fueran Rabanne
+ignorar: bad boy cobalt
+ignorar: 212 vip black
+# Fiorani vende el Million Gold de mujer sin aclararlo en el título (se mezclaría con el de hombre)
+ignorar: million gold edp 50ml
+# One Million (es el mismo que "1 Million")
+Rabanne | One Million Xl => One Million EDT
+Rabanne | One Million EDP => One Million Parfum
+Rabanne | One Million Intense Elixir => One Million Elixir
+Rabanne | One Million Royal Parfum => One Million Royal
+Rabanne | One Million Royal EDP => One Million Royal
+Rabanne | One Million Royal 050 => One Million Royal
+Rabanne | One Million Black EDT => One Million Black
+Rabanne | One Million Black EDP => One Million Black
+# Million Gold: el de hombre es EDP Intense; el de mujer ("for Her") es otro perfume
+Rabanne | Million Gold EDP => Million Gold for Her EDP
+Rabanne | Million Gold EDP => Million Gold
+Rabanne | Million Gold EDP Intense => Million Gold for Her EDP
+Rabanne | Million Gold EDP Intense => Million Gold
+Rabanne | One Million Gold EDP Intense => Million Gold
+Rabanne | One Million Gold EDP => Million Gold
+Rabanne | Million Gold Intense Elixir => Million Gold Elixir
+Rabanne | One Million Gold Elixir => Million Gold Elixir
+Rabanne | One Million Gold Intense Elixir => Million Gold Elixir
+Rabanne | Million Gold Parfum => Million Gold for Her Parfum
+Rabanne | Million EDP => Million Gold for Her EDP
+Rabanne | Million EDP => Million Gold EDP
+Rabanne | Million Parfum => Million Gold for Her Parfum
+Rabanne | Lady Million Gold EDP => Million Gold for Her EDP
+Rabanne | Million Red EDP => Million Red
+Rabanne | Million Red Parfum => Million Red
+Rabanne | Million Gold Red Parfum => Million Red
+# Lady Million
+Rabanne | Lady Million Royal 030 => Lady Million Royal
+Rabanne | Lady Million Royal 050 => Lady Million Royal
+# Invictus
+Rabanne | Invictus Xl => Invictus EDT
+Rabanne | Invictus EDP => Invictus Parfum
+Rabanne | Invictus Intense Elixir => Invictus Elixir
+Rabanne | Invictus 050 Elixir => Invictus Elixir
+Rabanne | Invictus Victory Extreme EDP => Invictus Victory
+Rabanne | Invictus Victory EDP => Invictus Victory
+Rabanne | Invictus Victory Intense Elixir => Invictus Victory Elixir
+Rabanne | Invictus Victory Abolu EDP => Invictus Victory Absolu
+Rabanne | Invictus Victory Absolu Absol EDP => Invictus Victory Absolu
+Rabanne | Invictus Victory Absolu EDP => Invictus Victory Absolu
+Rabanne | Invictus Victory Absolu EDP Intense => Invictus Victory Absolu
+Rabanne | Invictus Victory Absolu Parfum => Invictus Victory Absolu
+Rabanne | Invictus Victory Absolu Parfum Intense => Invictus Victory Absolu
+# Phantom
+Rabanne | Phantom Le Parfum => Phantom Parfum
+Rabanne | Phantom EDP => Phantom Parfum
+Rabanne | Phantom EDT Intense => Phantom EDT
+Rabanne | Phantom EDP Intense => Phantom Intense
+Rabanne | Phantom Parfum Intense => Phantom Intense
+Rabanne | Phantom Intense Elixir => Phantom Elixir
+Rabanne | Phantom In Red Elixir => Phantom in Red
+Rabanne | Phantom In Red Parfum => Phantom in Red
+# Los de siempre
+Rabanne | Paco Rabanne EDT => Paco Rabanne Pour Homme
+Rabanne | pour Homme EDT => Paco Rabanne Pour Homme
+Rabanne | Homme EDT => Paco Rabanne Pour Homme
+# La Franco no dice la concentración en los de mujer
+Rabanne | Black Xs => Black XS for Her EDP
+Rabanne | Pure Xs => Pure XS for Her EDP
+Rabanne | Lady Million Empire => Lady Million Empire EDP
+Rabanne | Olympea Legend => Olympéa Legend EDP
+Rabanne | Black Xs EDT => Black XS for Her EDP
+Rabanne | Black Xs Repack EDT => Black XS EDT
+Rabanne | Black Xs P Elle EDP => Black XS for Her EDP
+Rabanne | Black Xs EDP => Black XS for Her EDP
+Rabanne | Pure Xs EDP => Pure XS for Her EDP
+# Get The Look: set viejo del Pure XS sin el nombre en el título
+ignorar: set de 1 eau de parfum x 80 ml
+# Fame ("Rabanne EDP" es la recarga del Fame en La Franco)
+Rabanne | Rabanne EDP => Fame EDP
+Rabanne | Fame Bottle EDP => Fame EDP
+Rabanne | Fame Bottle EDP Intense => Fame EDP Intense
+Rabanne | Fame Intense => Fame EDP Intense
+Rabanne | Fame Recar EDP Intense => Fame EDP Intense
+Rabanne | Fame Racargable EDP => Fame EDP
+Rabanne | Fame Parfum Intense => Fame Parfum
+Rabanne | Fame In Love EDP => Fame in Love
+Rabanne | Fame In Love Parfum => Fame in Love
+Rabanne | Fame In Love Elixir => Fame in Love
+Rabanne | Fame Winter EDP => Fame Winter Crush
+Rabanne | Fame Winter Crush EDP => Fame Winter Crush
+Rabanne | Fame Winter Crush Collector EDP => Fame Winter Crush
+# Olympéa
+Rabanne | Calvin Klein Rabanne Olympea EDP => Olympéa EDP
+Rabanne | Olympea EDP Intense => Olympéa EDP
+Rabanne | Olympea Intense Elixir => Olympéa Elixir
+Rabanne | Olympea Absolu EDP => Olympéa Absolu
+Rabanne | Olympea Absolu Parfum => Olympéa Absolu
+Rabanne | Olympea Absolu Parfum Intense => Olympéa Absolu
+Rabanne | Olympea Absolu Absol Prf Int Parfum Intense => Olympéa Absolu
+Rabanne | Olympea Flora EDP => Olympéa Flora
+Rabanne | Olympea Flora EDP Intense => Olympéa Flora

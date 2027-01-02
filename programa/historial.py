@@ -75,13 +75,17 @@ def exportar(db: sqlite3.Connection, marcas: List[Marca], corr: Correcciones,
     ultima_fecha = db.execute("SELECT MAX(fecha) FROM precios").fetchone()[0]
 
     # Las publicaciones vistas en la última fecha de su tienda son las "vigentes".
+    # (La última fecha de cada tienda se calcula una sola vez: si no, tarda cada vez más con el historial.)
     filas = db.execute("""
+        WITH ultimas AS MATERIALIZED (
+            SELECT y.tienda AS tienda, MAX(x.fecha) AS fecha
+            FROM precios x JOIN publicaciones y ON y.id = x.pub_id GROUP BY y.tienda)
         SELECT p.id, p.tienda, p.marca, p.titulo, p.pistas, p.link, p.imagen,
                pr.lista, pr.final, pr.disponible, pr.fecha, COALESCE(p.cuotas, 0)
         FROM publicaciones p
         JOIN precios pr ON pr.pub_id = p.id
-        WHERE pr.fecha = (SELECT MAX(fecha) FROM precios x
-                          JOIN publicaciones y ON y.id = x.pub_id WHERE y.tienda = p.tienda)
+        JOIN ultimas u ON u.tienda = p.tienda AND u.fecha = pr.fecha
+        ORDER BY p.rowid
     """).fetchall()
     pubs = [dict(id=f[0], tienda=f[1], marca=f[2], titulo=f[3], pistas=f[4], link=f[5],
                  imagen=f[6], lista=f[7], final=f[8], disponible=bool(f[9]), fecha=f[10], cuotas=f[11])

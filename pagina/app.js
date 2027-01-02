@@ -90,6 +90,12 @@
   // BOTELLA = un perfume en un tamaño (ej. Sauvage EDP 100 ml), con el mejor precio entre tiendas.
   const botellas = [];
   const perfumes = [];
+  // Otras formas de buscar lo mismo: "Paco Rabanne" es Rabanne y "1 Million" es One Million
+  const OTROS_NOMBRES = [[/rabanne/, 'paco'], [/one million/, '1 million']];
+  function textoBusqueda(perf) {
+    const t = sinAcentos(`${perf.marca} ${perf.nombre} ${abreviar(perf.concentracion)}`);
+    return [t, ...OTROS_NOMBRES.filter(([es]) => es.test(t)).map(([, otro]) => otro)].join(' ');
+  }
   const sinStock = [];   // perfumes que hoy no tienen stock en ninguna tienda
   DATOS.perfumes.forEach((perf) => {
     const porMl = {};
@@ -126,7 +132,7 @@
       if (frascos.length) sinStock.push({
         perf, botellas: [], agotados: agotados.sort((a, b) => a - b), sinStock: true, desde: Infinity, maxDesc: 0,
         imagen: mejorFoto(frascos) || perf.imagen,
-        buscar: sinAcentos(`${perf.marca} ${perf.nombre} ${abreviar(perf.concentracion)}`),
+        buscar: textoBusqueda(perf),
       });
       return;
     }
@@ -136,7 +142,7 @@
       desde: Math.min(...propias.map((b) => b.actual)),
       maxDesc: Math.max(...propias.map((b) => b.desc)),
       imagen: (propias.slice().sort(porEstandar).find((b) => b.imagen) || {}).imagen || perf.imagen,   // foto del tamaño estándar
-      buscar: sinAcentos(`${perf.marca} ${perf.nombre} ${abreviar(perf.concentracion)}`),
+      buscar: textoBusqueda(perf),
     });
   });
   const porClave = new Map(botellas.map((b) => [b.clave, b]));
